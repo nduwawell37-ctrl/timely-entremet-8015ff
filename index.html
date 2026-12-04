@@ -65,6 +65,19 @@ footer{text-align:center;color:#94a3b8;font-size:11px;padding:22px}
       <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter password"></div>
       <button type="submit" id="loginSubmit" style="width:100%;padding:12px" disabled>Sign in</button>
     </form>
+    <div id="forgotPasswordLink" style="text-align:center;margin-top:12px">
+      <button type="button" class="secondary" id="forgotPasswordBtn">Forgot password?</button>
+    </div>
+    <form id="forgotPasswordForm" class="hidden">
+      <div class="field"><label for="resetEmail">Registered email address</label><input id="resetEmail" type="email" autocomplete="email" required placeholder="Enter your school email"></div>
+      <button type="submit" id="resetEmailSubmit" style="width:100%;padding:12px">Send password reset link</button>
+      <div class="actions"><button type="button" class="secondary" id="resetCancel">Back to sign-in</button></div>
+    </form>
+    <form id="recoveryPasswordForm" class="hidden">
+      <div class="field"><label for="recoveryPassword">New password</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="field"><label for="recoveryPasswordConfirm">Confirm new password</label><input id="recoveryPasswordConfirm" type="password" autocomplete="new-password" minlength="8" required></div>
+      <button type="submit" id="recoveryPasswordSubmit" style="width:100%;padding:12px">Save new password</button>
+    </form>
     <form id="teacherPasswordForm" class="hidden">
       <div class="field"><label for="teacherPassword">New password</label><input id="teacherPassword" type="password" autocomplete="new-password" minlength="8" required></div>
       <div class="field"><label for="teacherPasswordConfirm">Confirm password</label><input id="teacherPasswordConfirm" type="password" autocomplete="new-password" minlength="8" required></div>
@@ -178,10 +191,10 @@ footer{text-align:center;color:#94a3b8;font-size:11px;padding:22px}
 // Supabase connection settings. Replace the publishable key placeholder before publishing.
 const SUPABASE_URL = "https://xbfpnfsdwldbqcrptgqa.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_DssfZRP_3o0APHOjSZMn2A_Xj-DCatt";
-const isTeacherInviteCallback = (()=>{
-  const params=new URLSearchParams(window.location.hash.slice(1));
-  return params.get('type')==='invite' || params.has('error_code');
-})();
+const authCallbackParams = new URLSearchParams(window.location.hash.slice(1));
+const isPasswordRecoveryCallback = authCallbackParams.get('type') === 'recovery';
+const isTeacherInviteCallback = authCallbackParams.get('type') === 'invite' ||
+  (authCallbackParams.has('error_code') && !isPasswordRecoveryCallback);
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth:{detectSessionInUrl:!isTeacherInviteCallback}
 });
@@ -457,11 +470,79 @@ async function loadUserProfile(user, client=supabaseClient){
   return data;
 }
 function showTeacherPasswordSetup(show){
-  $("loginForm").classList.toggle("hidden",show);
-  $("teacherPasswordForm").classList.toggle("hidden",!show);
-  $("loginHelp").classList.toggle("hidden",show);
-  $("loginIntro").textContent=show ? "Set a password to finish accepting your teacher invitation." : "Sign in to the school management workspace.";
+  showLoginPanel(show?"teacher":"login");
 }
+function showLoginPanel(panel){
+  const forms={login:"loginForm",forgot:"forgotPasswordForm",recovery:"recoveryPasswordForm",teacher:"teacherPasswordForm"};
+  Object.entries(forms).forEach(([key,id])=>$(id).classList.toggle("hidden",key!==panel));
+  $("forgotPasswordLink").classList.toggle("hidden",panel!=="login");
+  $("loginHelp").classList.toggle("hidden",panel!=="login");
+  const intro={login:"Sign in to the school management workspace.",forgot:"We will email you a secure link to reset your password.",recovery:"Choose a new password for your school account.",teacher:"Set a password to finish accepting your teacher invitation."};
+  $("loginIntro").textContent=intro[panel]||intro.login;
+}
+$("forgotPasswordBtn").addEventListener("click",()=>{
+  $("resetEmail").value=$("loginUsername").value.trim();
+  $("loginError").textContent="";
+  showLoginPanel("forgot");
+});
+$("resetCancel").addEventListener("click",()=>{
+  $("loginError").textContent="";
+  showLoginPanel("login");
+});
+$("forgotPasswordForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const submit=$("resetEmailSubmit");
+  if(submit.disabled)return;
+  const email=$("resetEmail").value.trim().toLowerCase();
+  submit.disabled=true;
+  submit.textContent="Sending...";
+  $("loginError").textContent="";
+  try{
+    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+      redirectTo:window.location.origin+window.location.pathname
+    });
+    if(error)throw error;
+    $("loginError").textContent="If this email belongs to a school account, a password reset link has been sent. Check your inbox and spam folder.";
+    showLoginPanel("login");
+    $("loginUsername").value=email;
+  }catch(error){
+    $("loginError").textContent=error.message||"Could not send the reset email. Please try again.";
+  }finally{
+    submit.disabled=false;
+    submit.textContent="Send password reset link";
+  }
+});
+$("recoveryPasswordForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const submit=$("recoveryPasswordSubmit");
+  if(submit.disabled)return;
+  const password=$("recoveryPassword").value;
+  if(password!==$("recoveryPasswordConfirm").value){
+    $("loginError").textContent="The passwords do not match.";
+    return;
+  }
+  submit.disabled=true;
+  submit.textContent="Saving...";
+  $("loginError").textContent="";
+  try{
+    const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
+    if(sessionError)throw sessionError;
+    if(!session)throw new Error("This password reset link is invalid or has expired. Request a new reset link.");
+    const {error}=await supabaseClient.auth.updateUser({password});
+    if(error)throw error;
+    await supabaseClient.auth.signOut({scope:"local"}).catch(()=>{});
+    if(window.location.hash)window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);
+    $("recoveryPasswordForm").reset();
+    showLoginPanel("login");
+    $("loginError").textContent="Your password has been changed. Sign in using your new password.";
+    $("loginPassword").focus();
+  }catch(error){
+    $("loginError").textContent=error.message||"Could not change the password. Request a new reset link and try again.";
+  }finally{
+    submit.disabled=false;
+    submit.textContent="Save new password";
+  }
+});
 async function finishTeacherPasswordSetup(message){
   if(teacherInviteClient) await teacherInviteClient.auth.signOut({scope:"local"}).catch(()=>{});
   teacherInviteClient=null;
@@ -541,6 +622,14 @@ $("logoutBtn").addEventListener("click",async()=>{
 // Restore a valid session when the user reopens the website.
 (async()=>{
   try{
+    if(isPasswordRecoveryCallback){
+      const {data:{session},error}=await supabaseClient.auth.getSession();
+      if(error)throw error;
+      if(!session)throw new Error('The password reset link is invalid or expired. Request a new reset link.');
+      showLoginPanel("recovery");
+      $("recoveryPassword").focus();
+      return;
+    }
     if(isTeacherInviteCallback){
       const params=new URLSearchParams(window.location.hash.slice(1));
       if(params.get('type')!=='invite' || !params.has('access_token') || params.has('error_code')) throw new Error('The teacher invitation is invalid or expired. Contact your school administrator.');
@@ -562,6 +651,10 @@ $("logoutBtn").addEventListener("click",async()=>{
   }catch(error){
     if(isTeacherInviteCallback){
       await finishTeacherPasswordSetup(error.message||'Could not open the teacher invitation. Contact your school administrator.');
+    }else if(isPasswordRecoveryCallback){
+      await supabaseClient.auth.signOut({scope:"local"}).catch(()=>{});
+      showLoginPanel("login");
+      $("loginError").textContent=error.message||'The password reset link is invalid or expired. Request a new reset link.';
     }else{
       await supabaseClient.auth.signOut({scope:"local"}).catch(()=>{});
       $("loginError").textContent="Could not restore your session. Please sign in again.";
