@@ -72,7 +72,7 @@ footer{text-align:center;color:#94a3b8;font-size:11px;padding:22px}
       <div class="actions"><button type="button" class="secondary" id="teacherPasswordCancel">Back to sign-in</button></div>
     </form>
     <div class="login-error" id="loginError" role="status"></div>
-    <div class="demo-box" id="loginHelp">Secure online sign-in. Use the email address and password for your school account. New teachers must first be invited by the administrator.</div>
+    <div class="demo-box" id="loginHelp">Secure online sign-in. Use the email address and password for your school account. New teacher accounts are registered by the administrator. Teachers receive an email link to set their own password.</div>
   </div>
 </div>
 
@@ -111,9 +111,9 @@ footer{text-align:center;color:#94a3b8;font-size:11px;padding:22px}
 
 <section class="page" id="page-teachers">
 <div class="page-head"><div><h2>Teachers</h2><p class="sub">Register, search and manage school staff.</p></div></div>
-<div class="panel"><h3>Add a teacher</h3><form id="teacherForm"><div class="grid">
-<div><label>Full name *</label><input name="name" required></div><div><label>Staff ID</label><input name="staffId"></div><div><label>Phone</label><input name="phone"></div><div><label>Email *</label><input name="email" type="email" autocomplete="off" required aria-describedby="teacherInviteStatus"></div><div><label>Staff role</label><select name="role"><option>Teacher</option><option>Head Teacher</option><option>Deputy Head Teacher</option><option>Administrator</option><option>Support Staff</option></select></div>
-</div><div class="actions"><button type="submit" id="teacherInviteSubmit">Add teacher and send invite</button></div><p class="small" id="teacherInviteStatus" role="status" aria-atomic="true"></p></form></div>
+<div class="panel"><h3>Register a new teacher</h3><p class="small">Enter the teacher’s real details. WELLARS WEBSITE assigns the next staff ID automatically. The teacher receives an email link to set a password.</p><form id="teacherForm"><div class="grid">
+<div><label>Full name *</label><input name="name" required autocomplete="name"></div><div><label>Phone number</label><input name="phone" type="tel" autocomplete="tel"></div><div><label>Email address *</label><input name="email" type="email" autocomplete="off" required aria-describedby="teacherInviteStatus"></div>
+</div><div class="actions"><button type="submit" id="teacherInviteSubmit">Register teacher and send setup email</button></div><p class="small" id="teacherInviteStatus" role="status" aria-atomic="true"></p></form></div>
 <div class="panel"><div class="toolbar"><div><label>Search teachers</label><input id="teacherSearch" placeholder="Name, ID or phone"></div></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Staff ID</th><th>Phone</th><th>Email</th><th>Role</th><th>Action</th></tr></thead><tbody id="teacherRows"></tbody></table></div></div>
 </section>
 
@@ -294,7 +294,7 @@ async function loadSupabaseData(){
   remoteSubjects=got.subjects;
   remoteMarks=got.exam_marks;
   db.classes=got.classes.map(x=>x.class_name).filter(Boolean);
-  db.teachers=got.teachers.map(x=>({id:asId(x.id),dbId:x.id,name:x.full_name||'',staffId:asId(x.id),phone:x.phone_number||'',email:x.email||'',role:'Teacher',gender:x.gender||'',assignedSubject:x.assigned_subject||'',assignedClass:x.assigned_class||'',isActive:x.is_active!==false,authUserId:x.auth_user_id}));
+  db.teachers=got.teachers.map(x=>({id:asId(x.id),dbId:x.id,name:x.full_name||'',staffId:x.staff_id||'Pending ID',phone:x.phone_number||'',email:x.email||'',role:'Teacher',gender:x.gender||'',assignedSubject:x.assigned_subject||'',assignedClass:x.assigned_class||'',isActive:x.is_active!==false,authUserId:x.auth_user_id}));
   db.learners=got.learners.map(x=>({id:asId(x.id),dbId:x.id,name:[x.first_name,x.last_name].filter(Boolean).join(' '),admission:x.admission_number||'',className:x.class_name,gender:x.gender||'',dob:x.date_of_birth||'',guardian:'',parentPhone:x.parent_contact||''}));
   db.teacherAttendance=got.teacher_attendance.map(x=>({id:asId(x.id),dbId:x.id,teacherId:asId(x.teacher_id),date:x.attendance_date,status:x.status,comment:x.remarks||''}));
   db.classAttendance=got.learner_attendance.map(x=>{const l=db.learners.find(z=>z.id===asId(x.learner_id));return {id:asId(x.id),dbId:x.id,learnerId:asId(x.learner_id),date:x.attendance_date,className:l?.className||'',status:x.status,comment:x.remarks||''};});
@@ -323,7 +323,7 @@ function showTeacherInviteStatus(message, failed=false){
 const unconfirmedTeacherInvites=new Set();
 async function findTeachersByEmail(email){
   const pattern=email.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const {data,error}=await supabaseClient.from('teachers').select('auth_user_id')
+  const {data,error}=await supabaseClient.from('teachers').select('auth_user_id,staff_id')
     .filter('email','imatch',`^[[:space:]]*${pattern}[[:space:]]*$`).limit(2);
   if(error) throw new Error('Could not check for an existing teacher record. No invitation was requested.');
   return data;
@@ -335,7 +335,11 @@ async function inviteTeacher(payload){
   if(unconfirmedTeacherInvites.has(payload.email)) throw new Error('An earlier invitation attempt could not be confirmed. Ask the Supabase project administrator to check Auth before retrying.');
 
   const {data,error}=await supabaseClient.functions.invoke('invite-teacher',{body:payload}).catch(error=>({error}));
-  if(!error && data?.success===true && data.teacher_id) return 'Teacher registered and invitation sent.';
+  if(!error && data?.success===true && data.teacher_id){
+    const {data:rows,error:lookupError}=await supabaseClient.from('teachers').select('staff_id').ilike('email',payload.email).limit(2);
+    if(!lookupError && rows?.length===1 && rows[0].staff_id) return `Teacher registered successfully. Staff ID: ${rows[0].staff_id}. A password-setup email has been sent.`;
+    return 'Teacher account created. A password-setup email has been sent. The administrator should refresh the teacher list to confirm the staff ID.';
+  }
 
   const status=error?.context?.status;
   if(status===401) throw new Error('Your session has expired. Sign in again as an administrator.');
@@ -361,7 +365,7 @@ $('teacherForm').onsubmit=async event=>{
   if(!payload.full_name || !payload.email) return showTeacherInviteStatus('Enter a full name and email address.',true);
 
   submit.disabled=true;
-  showTeacherInviteStatus('Checking the teacher record and sending the invitation…');
+  showTeacherInviteStatus('Checking for duplicates, creating the teacher account and assigning the next staff ID…');
   try{
     const send=()=>inviteTeacher(payload);
     const message=await (navigator.locks ? navigator.locks.request(`wellars-teacher-invite:${payload.email}`,send) : send());
@@ -407,16 +411,16 @@ toggleRequest=function(i){const r=db.requests.find(x=>String(x.id)===String(i));
 saveReportMarks=async function(){const learner=$('reportLearner').value;if(!learner){alert('Select a learner first.');return;}const key=learner+'|'+$('reportYear').value+'|'+$('reportTerm').value;const components=[...document.querySelectorAll('#reportMarkRows tr')].map(r=>({subject:r.dataset.subject,cat:r.querySelector('.cat').value,exam:r.querySelector('.exam').value}));db.reportMarks[key]={level:$('reportLevel').value,subjects:components};persistLocalExtras();try{
  const sums=calcReport(),learnerId=Number(learner),term=$('reportTerm').value,year=$('reportYear').value;
  for(const r of document.querySelectorAll('#reportMarkRows tr')){const subjectName=r.dataset.subject;let subject=remoteSubjects.find(s=>s.subject_name.toLowerCase()===subjectName.toLowerCase());if(!subject){const sr=await supabaseClient.from('subjects').insert({subject_name:subjectName}).select().single();if(sr.error)throw sr.error;subject=sr.data;remoteSubjects.push(subject);}
-  const half=Number(r.dataset.half),combined=Number(r.querySelector('.cv').textContent)+Number(r.querySelector('.ev').textContent);
+  const half=Number(r.dataset.half),catRaw=Number(r.querySelector('.cat').value)||0,examRaw=Number(r.querySelector('.exam').value)||0,catConverted=Number(r.querySelector('.cv').textContent),examConverted=Number(r.querySelector('.ev').textContent),combined=catConverted+examConverted;
   const existing=await supabaseClient.from('exam_marks').select('id').eq('learner_id',learnerId).eq('subject_id',subject.id).eq('term',term).eq('academic_year',year).maybeSingle();if(existing.error)throw existing.error;
-  const payload={learner_id:learnerId,subject_id:subject.id,term,academic_year:year,marks:combined,status:activeRole==='admin'?'approved':'pending',submitted_by:currentProfile?.id||null,submitted_at:new Date().toISOString()};
+  const payload={learner_id:learnerId,subject_id:subject.id,term,academic_year:year,cat_marks:catRaw,examination_marks:examRaw,marks:combined,status:activeRole==='admin'?'approved':'pending',submitted_by:currentProfile?.id||null,submitted_at:new Date().toISOString()};
   if(existing.data){const up=await supabaseClient.from('exam_marks').update(payload).eq('id',existing.data.id);if(up.error)throw up.error;}else{const ins=await supabaseClient.from('exam_marks').insert(payload);if(ins.error)throw ins.error;}
  }
- alert('Combined converted marks saved online. CAT and examination component details remain in the local backup because the existing exam_marks table has only one marks column.');
+ alert('CAT marks, examination marks and combined converted totals saved online separately.');
  }catch(e){dbError(e,'Could not save examination marks');}};
 // Report data: load combined online marks into the exam side of the original calculator.
 loadSavedMarks=async function(){const learner=$('reportLearner').value;if(!learner)return;const key=learner+'|'+$('reportYear').value+'|'+$('reportTerm').value;const local=db.reportMarks[key];if(local){$('reportLevel').value=local.level;buildReportInputs();local.subjects.forEach((s,i)=>{const r=$('reportMarkRows').rows[i];if(r){r.querySelector('.cat').value=s.cat;r.querySelector('.exam').value=s.exam;}});calcReport();return;}
- try{const {data,error}=await supabaseClient.from('exam_marks').select('subject_id,marks').eq('learner_id',Number(learner)).eq('term',$('reportTerm').value).eq('academic_year',$('reportYear').value);if(error)throw error;if(!data?.length)return;buildReportInputs();for(const item of data){const sub=remoteSubjects.find(s=>Number(s.id)===Number(item.subject_id));const row=[...document.querySelectorAll('#reportMarkRows tr')].find(r=>r.dataset.subject.toLowerCase()===sub?.subject_name?.toLowerCase());if(row){const half=Number(row.dataset.half);row.querySelector('.cat').value=0;row.querySelector('.exam').value=half?Math.min(100,Number(item.marks)/half*100):0;}}calcReport();
+ try{const {data,error}=await supabaseClient.from('exam_marks').select('subject_id,marks,cat_marks,examination_marks').eq('learner_id',Number(learner)).eq('term',$('reportTerm').value).eq('academic_year',$('reportYear').value);if(error)throw error;if(!data?.length)return;buildReportInputs();for(const item of data){const sub=remoteSubjects.find(s=>Number(s.id)===Number(item.subject_id));const row=[...document.querySelectorAll('#reportMarkRows tr')].find(r=>r.dataset.subject.toLowerCase()===sub?.subject_name?.toLowerCase());if(row){const half=Number(row.dataset.half);if(item.cat_marks!==null&&item.cat_marks!==undefined&&item.examination_marks!==null&&item.examination_marks!==undefined){row.querySelector('.cat').value=item.cat_marks;row.querySelector('.exam').value=item.examination_marks;}else{row.querySelector('.cat').value='';row.querySelector('.exam').value='';}}}calcReport();if(data.some(item=>item.cat_marks===null||item.cat_marks===undefined||item.examination_marks===null||item.examination_marks===undefined)){alert('Some saved records contain only a combined total. Their original CAT and examination marks are unavailable, so they have not been split or changed. Enter the original CAT and examination marks only if you have the source records.');}
  }catch(e){dbError(e,'Could not load saved marks');}};
 // Keep local-only reminder and restore operations separate from the nine remote tables.
 saveReminder=function(){db.reminder={time:$('reminderTime').value,message:$('reminderMessage').value,days:$('reminderDays').value};save();$('reminderStatus').textContent='Reminder settings saved on this device.';};
