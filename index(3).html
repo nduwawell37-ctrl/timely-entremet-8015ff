@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WELLARS WEBSITE | WELLARS VISION ACADEMY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#102b4c;--blue:#1769aa;--blue2:#eaf3fb;--gold:#e4a817;--bg:#f3f6fa;--ink:#172334;--muted:#64748b;--line:#d8e1eb;--green:#16804a;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}
+header{height:auto;min-height:76px;background:linear-gradient(110deg,#102b4c,#1769aa);color:white;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:18px}.brand h1{font-size:21px;margin:0;letter-spacing:1px}.brand small{color:#d7e8f7}
+.header-right{font-size:12px;text-align:right;color:#e7f1fa}
+.layout{display:grid;grid-template-columns:235px 1fr;min-height:calc(100vh - 76px)}
+aside{background:#fff;border-right:1px solid var(--line);padding:17px 12px}
+.nav-label{font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:1.3px;padding:12px 10px 6px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:#40536a;padding:11px 12px;margin:2px 0;border-radius:8px;font-weight:600}
+nav button.active,nav button:hover{background:var(--blue2);color:var(--blue)}
+main{padding:24px;max-width:1500px;width:100%;margin:auto}
+.page{display:none}.page.active{display:block}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h2{font-size:23px;color:var(--navy);margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:13px;margin:16px 0}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 8px #19324a08}
+.metric-label{color:var(--muted);font-size:12px;font-weight:700}.metric{font-size:28px;font-weight:800;color:var(--navy);margin:7px 0 3px}.metric-note{font-size:11px;color:var(--muted)}
+.panel{margin-bottom:16px}.panel h3{font-size:16px;color:var(--navy);margin:0 0 13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+label{font-size:12px;color:#475569;font-weight:700;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #c5d0dc;border-radius:7px;background:#fff;font:inherit;font-size:13px;color:var(--ink)}
+textarea{min-height:78px;resize:vertical}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;font-size:12px;cursor:pointer}
+button:hover{filter:brightness(.95)}button.secondary{background:#e8eef5;color:#18324d}button.danger{background:#feeceb;color:var(--red)}button.gold{background:var(--gold);color:#201700}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}th,td{padding:9px 8px;border-bottom:1px solid #e6ebf1;text-align:left;vertical-align:middle}th{background:#f5f8fb;color:#41556c;font-size:11px;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0}td .tiny{font-size:11px;color:var(--muted)}
+.tag{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:800;background:#eaf3fb;color:#1769aa}.tag.green{background:#e7f7ee;color:#147544}.tag.orange{background:#fff4dc;color:#946200}.tag.red{background:#feeceb;color:#b42318}
+.toolbar{display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin-bottom:12px}.toolbar>div{min-width:150px;flex:1}
+.empty{padding:22px;text-align:center;color:#8492a3;font-size:13px}
+.notice{background:#fff8e5;border-left:4px solid var(--gold);padding:11px 13px;border-radius:6px;font-size:12px;color:#674d0a;margin:10px 0}
+.progress{height:9px;background:#e8eef4;border-radius:20px;overflow:hidden;min-width:100px}.progress span{display:block;height:100%;background:#16804a}
+.small{font-size:11px;color:var(--muted)}.hidden{display:none!important}
+.mobile-menu{display:none}
+footer{text-align:center;color:#94a3b8;font-size:11px;padding:22px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:8px;overflow-x:auto}nav{display:flex;gap:4px;min-width:max-content}nav button{width:auto;white-space:nowrap;padding:9px}.nav-label{display:none}main{padding:15px}}
+@media(max-width:520px){.header-right{display:none}.brand h1{font-size:18px}.cards{grid-template-columns:repeat(2,1fr)}.metric{font-size:23px}main{padding:11px}.page-head{margin-bottom:12px}}
+@media print{header,aside,.no-print,footer{display:none!important}.layout{display:block}main{padding:0}.page{display:none!important}#page-reports{display:block!important}.panel{box-shadow:none;border:0}}
+
+.login-screen{position:fixed;inset:0;z-index:1000;background:linear-gradient(135deg,#0d2746,#1769aa);display:flex;align-items:center;justify-content:center;padding:18px}
+.login-card{background:#fff;border-radius:18px;padding:28px;width:min(440px,100%);box-shadow:0 24px 70px #06182d66}
+.login-mark{width:54px;height:54px;border-radius:15px;background:#102b4c;color:#fff;display:grid;place-items:center;font-size:23px;font-weight:900;margin-bottom:15px}
+.login-card h2{margin:0 0 4px}.login-card .school{font-weight:800;color:#1769aa;font-size:13px;margin-bottom:20px}
+.login-card .field{margin:12px 0}.login-error{color:#b42318;font-size:12px;min-height:17px;margin-top:8px}
+.demo-box{background:#f1f6fb;border:1px solid #d9e5f0;border-radius:9px;padding:11px;font-size:11px;color:#526579;margin-top:14px;line-height:1.6}
+
+</style></head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-mark">W</div>
+    <h2>WELLARS WEBSITE</h2>
+    <div class="school">WELLARS VISION ACADEMY</div>
+    <p class="small" id="loginIntro">Sign in to the school management workspace.</p>
+    <form id="loginForm">
+      <div class="field"><label>Account type</label><select id="loginRole"><option value="admin">Administrator</option><option value="teacher">Teacher</option></select></div>
+      <div class="field"><label>Email address</label><input id="loginUsername" type="email" autocomplete="username" required placeholder="Enter your registered email"></div>
+      <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter password"></div>
+      <button type="submit" id="loginSubmit" style="width:100%;padding:12px" disabled>Sign in</button>
+    </form>
+    <form id="teacherPasswordForm" class="hidden">
+      <div class="field"><label for="teacherPassword">New password</label><input id="teacherPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="field"><label for="teacherPasswordConfirm">Confirm password</label><input id="teacherPasswordConfirm" type="password" autocomplete="new-password" minlength="8" required></div>
+      <button type="submit" id="teacherPasswordSubmit" style="width:100%;padding:12px">Set password</button>
+      <div class="actions"><button type="button" class="secondary" id="teacherPasswordCancel">Back to sign-in</button></div>
+    </form>
+    <div class="login-error" id="loginError" role="status"></div>
+    <div class="demo-box" id="loginHelp">Secure online sign-in. Use the email address and password for your school account. New teachers must first be invited by the administrator.</div>
+  </div>
+</div>
+
+<header><div class="brand"><div class="logo">W</div><div><h1>WELLARS WEBSITE</h1><small>School Management Platform · WELLARS VISION ACADEMY</small></div></div><div class="header-right"><span id="accountLabel">DEMO WORKSPACE</span><br><span id="todayLabel"></span> <button class="secondary" id="logoutBtn" style="margin-top:6px;padding:6px 10px">Log out</button></div></header>
+<div class="layout">
+<aside><div class="nav-label">MAIN MENU</div><nav id="nav">
+<button class="active" data-page="dashboard">▦ Dashboard</button>
+<button data-page="teachers">♙ Teachers</button>
+<button data-page="teacherAttendance">◷ Teacher attendance</button>
+<button data-page="assignments">▤ Course assignments</button>
+<button data-page="learners">♧ Learner register</button>
+<button data-page="classAttendance">☑ Class attendance</button>
+<button data-page="progress">▥ School progress</button>
+<button data-page="assistance">✉ Assistance requests</button>
+<button data-page="reminders">◉ Reminders</button>
+<button data-page="reports">▧ Report cards</button>
+<button data-page="settings">⚙ Settings & backup</button>
+</nav></aside>
+<main>
+<section class="page active" id="page-dashboard">
+<div class="page-head"><div><h2>Dashboard</h2><p class="sub">A quick overview of school activities and records.</p></div><span class="tag green">Supabase sign-in · local records for now</span></div>
+<div class="cards">
+<div class="card"><div class="metric-label">REGISTERED LEARNERS</div><div class="metric" id="dashLearners">0</div><div class="metric-note">Across all classes</div></div>
+<div class="card"><div class="metric-label">TEACHERS</div><div class="metric" id="dashTeachers">0</div><div class="metric-note">Registered staff</div></div>
+<div class="card"><div class="metric-label">TEACHER ATTENDANCE</div><div class="metric" id="dashTeacherRate">—</div><div class="metric-note">Today's recorded attendance</div></div>
+<div class="card"><div class="metric-label">LEARNER ATTENDANCE</div><div class="metric" id="dashLearnerRate">—</div><div class="metric-note">Today's class registers</div></div>
+<div class="card"><div class="metric-label">OPEN ASSISTANCE</div><div class="metric" id="dashHelp">0</div><div class="metric-note">Requests awaiting action</div></div>
+<div class="card"><div class="metric-label">COURSE ASSIGNMENTS</div><div class="metric" id="dashAssignments">0</div><div class="metric-note">Teacher-subject allocations</div></div>
+</div>
+<div class="grid">
+<div class="panel"><h3>Class enrolment</h3><div id="classSummary" class="small">No learner records yet.</div></div>
+<div class="panel"><h3>Today's priorities</h3><div id="priorities" class="small">Register teachers and learners to begin.</div></div>
+</div>
+<div class="panel"><h3>Getting started</h3><p class="small">1. Add teachers. 2. Register learners and their classes. 3. Assign subjects to teachers. 4. Record daily attendance. 5. Review school progress and handle assistance requests.</p></div>
+</section>
+
+<section class="page" id="page-teachers">
+<div class="page-head"><div><h2>Teachers</h2><p class="sub">Register, search and manage school staff.</p></div></div>
+<div class="panel"><h3>Add a teacher</h3><form id="teacherForm"><div class="grid">
+<div><label>Full name *</label><input name="name" required></div><div><label>Staff ID</label><input name="staffId"></div><div><label>Phone</label><input name="phone"></div><div><label>Email *</label><input name="email" type="email" autocomplete="off" required aria-describedby="teacherInviteStatus"></div><div><label>Staff role</label><select name="role"><option>Teacher</option><option>Head Teacher</option><option>Deputy Head Teacher</option><option>Administrator</option><option>Support Staff</option></select></div>
+</div><div class="actions"><button type="submit" id="teacherInviteSubmit">Add teacher and send invite</button></div><p class="small" id="teacherInviteStatus" role="status" aria-atomic="true"></p></form></div>
+<div class="panel"><div class="toolbar"><div><label>Search teachers</label><input id="teacherSearch" placeholder="Name, ID or phone"></div></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Staff ID</th><th>Phone</th><th>Email</th><th>Role</th><th>Action</th></tr></thead><tbody id="teacherRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-teacherAttendance">
+<div class="page-head"><div><h2>Teacher attendance</h2><p class="sub">Record daily staff attendance and review past records.</p></div></div>
+<div class="panel"><div class="toolbar"><div><label>Attendance date</label><input type="date" id="teacherDate"></div><div><label>Filter teacher</label><input id="teacherAttSearch" placeholder="Search teacher"></div></div><div class="table-wrap"><table><thead><tr><th>Teacher</th><th>Staff ID</th><th>Status</th><th>Comment</th></tr></thead><tbody id="teacherAttRows"></tbody></table></div><div class="actions"><button onclick="saveTeacherAttendance()">Save attendance</button><button class="secondary" onclick="exportAttendance('teacher')">Export attendance CSV</button></div></div>
+</section>
+
+<section class="page" id="page-assignments">
+<div class="page-head"><div><h2>Course assignments</h2><p class="sub">Assign subjects or courses to teachers and classes.</p></div></div>
+<div class="panel"><h3>New assignment</h3><form id="assignmentForm"><div class="grid"><div><label>Teacher *</label><select name="teacher" id="assignmentTeacher" required></select></div><div><label>Subject / Course *</label><input name="subject" required placeholder="e.g. Mathematics"></div><div><label>Class *</label><select name="className" class="classOptions" required></select></div><div><label>Academic year</label><input name="year" value="2026-2027"></div></div><div class="actions"><button>Assign course</button></div></form></div>
+<div class="panel"><h3>Current assignments</h3><div class="table-wrap"><table><thead><tr><th>Teacher</th><th>Subject / Course</th><th>Class</th><th>Academic year</th><th>Action</th></tr></thead><tbody id="assignmentRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-learners">
+<div class="page-head"><div><h2>Learner register</h2><p class="sub">Register learners by class and find their records quickly.</p></div></div>
+<div class="panel"><h3>Register a learner</h3><form id="learnerForm"><div class="grid"><div><label>Full name *</label><input name="name" required></div><div><label>Admission number</label><input name="admission"></div><div><label>Class *</label><select name="className" class="classOptions" required></select></div><div><label>Gender</label><select name="gender"><option value="">Select</option><option>Female</option><option>Male</option></select></div><div><label>Date of birth</label><input name="dob" type="date"></div><div><label>Parent / guardian</label><input name="guardian"></div><div><label>Parent phone</label><input name="parentPhone"></div><div><label>Year of enrolment</label><input name="year" value="2026"></div></div><div class="actions"><button>Register learner</button></div></form></div>
+<div class="panel"><div class="toolbar"><div><label>Search learner</label><input id="learnerSearch" placeholder="Name or admission number"></div><div><label>Filter by class</label><select id="learnerClassFilter" class="classOptions"><option value="">All classes</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Admission no.</th><th>Class</th><th>Gender</th><th>Parent / Guardian</th><th>Parent phone</th><th>Action</th></tr></thead><tbody id="learnerRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-classAttendance">
+<div class="page-head"><div><h2>Class attendance</h2><p class="sub">Daily learner register. Teachers can mark present, absent, late or excused.</p></div></div>
+<div class="panel"><div class="toolbar"><div><label>Date</label><input type="date" id="classDate"></div><div><label>Class</label><select id="attendanceClass" class="classOptions"></select></div></div><div class="notice">Select the class and date, mark each learner, then save. A class register is counted as completed after it is saved.</div><div class="table-wrap"><table><thead><tr><th>Learner</th><th>Admission no.</th><th>Attendance status</th><th>Comment</th></tr></thead><tbody id="classAttRows"></tbody></table></div><div class="actions"><button onclick="saveClassAttendance()">Save class register</button><button class="secondary" onclick="exportAttendance('learner')">Export learner attendance CSV</button></div></div>
+</section>
+
+<section class="page" id="page-progress">
+<div class="page-head"><div><h2>School progress</h2><p class="sub">Monitor enrolment, attendance and administrative activity.</p></div></div>
+<div class="cards"><div class="card"><div class="metric-label">LEARNERS</div><div class="metric" id="progLearners">0</div></div><div class="card"><div class="metric-label">CLASSES WITH LEARNERS</div><div class="metric" id="progClasses">0</div></div><div class="card"><div class="metric-label">SAVED CLASS REGISTERS</div><div class="metric" id="progRegisters">0</div></div><div class="card"><div class="metric-label">ASSISTANCE RESOLVED</div><div class="metric" id="progResolved">0</div></div></div>
+<div class="panel"><h3>Progress by class</h3><div class="table-wrap"><table><thead><tr><th>Class</th><th>Enrolment</th><th>Today's present</th><th>Today's absent</th><th>Attendance rate</th></tr></thead><tbody id="progressRows"></tbody></table></div></div>
+<div class="panel"><h3>Teacher attendance summary</h3><div id="teacherProgress" class="small">No attendance data recorded.</div></div>
+<p class="notice">Progress indicators are calculated from information entered into this website. Academic performance averages and promotion decisions are not yet calculated from subject marks in this version.</p>
+</section>
+
+<section class="page" id="page-assistance">
+<div class="page-head"><div><h2>Assistance requests</h2><p class="sub">A place for staff to ask for support and for the school administration to track the response.</p></div></div>
+<div class="panel"><h3>Submit a request</h3><form id="helpForm"><div class="grid"><div><label>Requested by *</label><input name="requester" required placeholder="Teacher or staff name"></div><div><label>Request category</label><select name="category"><option>Teaching and learning materials</option><option>Learner support</option><option>Accessibility / disability support</option><option>ICT / equipment</option><option>Maintenance</option><option>Administration</option><option>Other</option></select></div><div><label>Priority</label><select name="priority"><option>Normal</option><option>High</option><option>Urgent</option></select></div></div><div style="margin-top:10px"><label>Describe the assistance needed *</label><textarea name="description" required></textarea></div><div class="actions"><button>Submit request</button></div></form></div>
+<div class="panel"><h3>Request tracking</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Requested by</th><th>Category</th><th>Priority</th><th>Description</th><th>Status</th><th>Action</th></tr></thead><tbody id="helpRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-reminders">
+<div class="page-head"><div><h2>Reminders</h2><p class="sub">Set reminders for teachers to complete daily class attendance.</p></div></div>
+<div class="panel"><h3>Attendance reminder settings</h3><div class="grid"><div><label>Reminder time</label><input type="time" id="reminderTime" value="08:15"></div><div><label>Reminder message</label><input id="reminderMessage" value="Please complete and save your class attendance register."></div><div><label>Reminder days</label><select id="reminderDays"><option value="weekdays">Monday to Friday</option><option value="daily">Every day</option></select></div></div><div class="actions"><button onclick="saveReminder()">Save reminder settings</button><button class="secondary" onclick="enableNotifications()">Enable browser notifications</button><button class="secondary" onclick="testReminder()">Test reminder</button></div><p id="reminderStatus" class="small"></p></div>
+<div class="notice">Important: browser reminders work on this device while the website is open. For automatic reminders when the website is closed, or reminders sent to teachers' phones, the system needs online hosting and a server/notification service.</div>
+<div class="panel"><h3>Daily class register status</h3><div id="reminderRegisterStatus" class="small"></div></div>
+</section>
+
+<section class="page" id="page-reports">
+<div class="page-head"><div><h2>Report cards</h2><p class="sub">Enter assessment marks out of 100 and convert them to the report-card maximum.</p></div></div>
+<div class="panel no-print"><div class="grid"><div><label>Learner</label><select id="reportLearner"></select></div><div><label>Class level</label><select id="reportLevel"><option value="upper">Upper level (P4–P6)</option><option value="lower">Lower level (P1–P3)</option></select></div><div><label>Term</label><select id="reportTerm"><option>1st Term</option><option>2nd Term</option><option>3rd Term</option></select></div><div><label>Academic year</label><input id="reportYear" value="2026-2027"></div></div><p class="small">Enter CAT and examination marks out of 100. Each is converted to half of the subject's maximum, following the report-card pattern supplied.</p><div class="table-wrap"><table><thead><tr><th>Subject</th><th>CAT /100</th><th>Exam /100</th><th>CAT converted</th><th>Exam converted</th><th>Total</th><th>Maximum</th></tr></thead><tbody id="reportMarkRows"></tbody><tfoot><tr><th>TOTAL</th><th colspan="2"></th><th id="reportCatTotal">0</th><th id="reportExamTotal">0</th><th id="reportGrandTotal">0</th><th id="reportMax">0</th></tr></tfoot></table></div><div class="actions"><button onclick="buildReportCard()">Generate report card</button><button class="secondary" onclick="saveReportMarks()">Save marks</button><button class="gold" onclick="window.print()">Print / Save PDF</button></div></div>
+<div id="reportPreview" class="panel"><div class="empty">Select a learner, enter marks and generate a report card preview.</div></div>
+</section>
+
+<section class="page" id="page-settings">
+<div class="page-head"><div><h2>Settings & backup</h2><p class="sub">Manage school details, class list and protect your records.</p></div></div>
+<div class="panel"><h3>School information</h3><div class="grid"><div><label>School / website name</label><input id="schoolName" value="WELLARS VISION ACADEMY"></div><div><label>District</label><input id="schoolDistrict" value="MUSANZE"></div><div><label>Sector</label><input id="schoolSector" value="CYUVE"></div><div><label>Academic year</label><input id="schoolYear" value="2026-2027"></div></div><div class="actions"><button onclick="saveSchoolSettings()">Save school details</button></div></div>
+<div class="panel"><h3>Manage classes</h3><div class="grid"><div><label>Add class</label><input id="newClass" placeholder="e.g. P6"></div></div><div class="actions"><button onclick="addClass()">Add class</button></div><div id="classChips" class="actions"></div></div>
+<div class="panel"><h3>Backup and restore</h3><p class="small">Export a backup file regularly. It contains teachers, learners, attendance, assignments, requests and report marks saved in this browser.</p><div class="actions"><button onclick="backupData()">Download full backup</button><button class="secondary" onclick="$('restoreFile').click()">Restore from backup</button><input id="restoreFile" class="hidden" type="file" accept=".json,application/json"></div><p class="notice">School records are still stored in this browser on this device during this first connection stage. They are not yet shared online. We will connect these records to the Supabase database in the next stage. Download backups regularly.</p><button class="danger" onclick="resetData()">Delete all locally stored data</button></div>
+</section>
+<footer>WELLARS WEBSITE · WELLARS VISION ACADEMY · School Management System</footer>
+</main></div>
+<script>
+// Supabase connection settings. Replace the publishable key placeholder before publishing.
+const SUPABASE_URL = "https://xbfpnfsdwldbqcrptgqa.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_DssfZRP_3o0APHOjSZMn2A_Xj-DCatt";
+const isTeacherInviteCallback = (()=>{
+  const params=new URLSearchParams(window.location.hash.slice(1));
+  return params.get('type')==='invite' || params.has('error_code');
+})();
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth:{detectSessionInUrl:!isTeacherInviteCallback}
+});
+const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
+const defaults={classes:["P1","P2","P3","P4","P5","P6"],teachers:[],learners:[],teacherAttendance:[],assignments:[],classAttendance:[],requests:[],reportMarks:{},settings:{school:"WELLARS VISION ACADEMY",district:"MUSANZE",sector:"CYUVE",year:"2026-2027"},reminder:{time:"08:15",message:"Please complete and save your class attendance register.",days:"weekdays"}};
+let db=loadDB();
+function loadDB(){try{return {...structuredClone(defaults),...JSON.parse(localStorage.getItem("wellarsDB")||"{}")}}catch(e){return structuredClone(defaults)}}
+function save(){localStorage.setItem("wellarsDB",JSON.stringify(db));refreshAll()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function formData(form){return Object.fromEntries(new FormData(form).entries())}
+function emptyRow(cols,msg){return `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`}
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="classAttendance")renderClassAttendance();if(name==="teacherAttendance")renderTeacherAttendance();if(name==="reports")renderReportLearners();if(name==="progress")renderProgress()}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page)});
+$("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"short",day:"numeric"});
+$("teacherDate").value=today();$("classDate").value=today();
+$("learnerForm").onsubmit=e=>{e.preventDefault();db.learners.push({id:id(),...formData(e.target)});e.target.reset();save()};
+$("assignmentForm").onsubmit=e=>{e.preventDefault();db.assignments.push({id:id(),...formData(e.target)});e.target.reset();save()};
+$("helpForm").onsubmit=e=>{e.preventDefault();db.requests.push({id:id(),date:today(),...formData(e.target),status:"Open"});e.target.reset();save()};
+$("teacherSearch").oninput=renderTeachers;$("learnerSearch").oninput=renderLearners;$("learnerClassFilter").onchange=renderLearners;$("teacherAttSearch").oninput=renderTeacherAttendance;
+$("attendanceClass").onchange=renderClassAttendance;$("classDate").onchange=renderClassAttendance;$("teacherDate").onchange=renderTeacherAttendance;
+function refreshAll(){renderTeachers();renderLearners();renderAssignments();renderHelp();renderOptions();renderDashboard();renderProgress();renderClassChips();renderRegisterStatus()}
+function renderOptions(){
+ const cls=db.classes.map(c=>`<option>${esc(c)}</option>`).join("");
+ document.querySelectorAll(".classOptions").forEach(s=>{const keep=s.value,all=s.id==="learnerClassFilter";s.innerHTML=(all?'<option value="">All classes</option>':"")+cls;if([...s.options].some(o=>o.value===keep))s.value=keep});
+ $("assignmentTeacher").innerHTML=db.teachers.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")||'<option value="">Add teachers first</option>';
+ $("reportLearner").innerHTML='<option value="">Select learner</option>'+db.learners.map(l=>`<option value="${esc(l.id)}">${esc(l.name)} — ${esc(l.className)}</option>`).join("");
+}
+function renderTeachers(){let q=$("teacherSearch").value.toLowerCase();let a=db.teachers.filter(t=>(t.name+" "+t.staffId+" "+t.phone).toLowerCase().includes(q));$("teacherRows").innerHTML=a.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.staffId)}</td><td>${esc(t.phone)}</td><td>${esc(t.email)}</td><td>${esc(t.role)}</td><td><button class="danger" onclick="removeItem('teachers','${t.id}')">Remove</button></td></tr>`).join("")||emptyRow(6,"No teachers found.") }
+function renderLearners(){let q=$("learnerSearch").value.toLowerCase(),c=$("learnerClassFilter").value;let a=db.learners.filter(l=>(l.name+" "+l.admission).toLowerCase().includes(q)&&(!c||l.className===c));$("learnerRows").innerHTML=a.map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(l.admission)}</td><td>${esc(l.className)}</td><td>${esc(l.gender)}</td><td>${esc(l.guardian)}</td><td>${esc(l.parentPhone)}</td><td><button class="danger" onclick="removeItem('learners','${l.id}')">Remove</button></td></tr>`).join("")||emptyRow(7,"No learners found.") }
+function renderAssignments(){$("assignmentRows").innerHTML=db.assignments.map(a=>`<tr><td>${esc(db.teachers.find(t=>t.id===a.teacher)?.name||"Unknown")}</td><td>${esc(a.subject)}</td><td>${esc(a.className)}</td><td>${esc(a.year)}</td><td><button class="danger" onclick="removeItem('assignments','${a.id}')">Remove</button></td></tr>`).join("")||emptyRow(5,"No course assignments yet.")}
+function renderHelp(){$("helpRows").innerHTML=db.requests.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.requester)}</td><td>${esc(r.category)}</td><td><span class="tag ${r.priority==="Urgent"?"red":r.priority==="High"?"orange":""}">${esc(r.priority)}</span></td><td>${esc(r.description)}</td><td><span class="tag ${r.status==="Resolved"?"green":""}">${esc(r.status)}</span></td><td><button class="secondary" onclick="toggleRequest('${r.id}')">${r.status==="Resolved"?"Reopen":"Resolve"}</button> <button class="danger" onclick="removeItem('requests','${r.id}')">Delete</button></td></tr>`).join("")||emptyRow(7,"No assistance requests yet.")}
+function removeItem(key,itemId){if(confirm("Remove this record?")){db[key]=db[key].filter(x=>x.id!==itemId);save()}}
+function toggleRequest(i){let r=db.requests.find(x=>x.id===i);r.status=r.status==="Resolved"?"Open":"Resolved";save()}
+function renderTeacherAttendance(){const date=$("teacherDate").value||today(),q=$("teacherAttSearch").value.toLowerCase();let records=db.teacherAttendance.filter(a=>a.date===date);$("teacherAttRows").innerHTML=db.teachers.filter(t=>t.name.toLowerCase().includes(q)).map(t=>{let a=records.find(x=>x.teacherId===t.id)||{};return `<tr data-tid="${t.id}"><td>${esc(t.name)}</td><td>${esc(t.staffId)}</td><td><select class="tstatus"><option ${a.status==="Present"?"selected":""}>Present</option><option ${a.status==="Absent"?"selected":""}>Absent</option><option ${a.status==="Late"?"selected":""}>Late</option><option ${a.status==="Excused"?"selected":""}>Excused</option></select></td><td><input class="tcomment" value="${esc(a.comment||"")}" placeholder="Optional comment"></td></tr>`}).join("")||emptyRow(4,"Register teachers first.")}
+function saveTeacherAttendance(){let date=$("teacherDate").value||today();document.querySelectorAll("#teacherAttRows tr[data-tid]").forEach(tr=>{let tid=tr.dataset.tid;db.teacherAttendance=db.teacherAttendance.filter(a=>!(a.date===date&&a.teacherId===tid));db.teacherAttendance.push({id:id(),date,teacherId:tid,status:tr.querySelector(".tstatus").value,comment:tr.querySelector(".tcomment").value})});save();alert("Teacher attendance saved.");}
+function renderClassAttendance(){let date=$("classDate").value||today(),cls=$("attendanceClass").value||db.classes[0]||"",saved=db.classAttendance.filter(a=>a.date===date&&a.className===cls);$("classAttRows").innerHTML=db.learners.filter(l=>l.className===cls).map(l=>{let a=saved.find(x=>x.learnerId===l.id)||{};return `<tr data-lid="${l.id}"><td>${esc(l.name)}</td><td>${esc(l.admission)}</td><td><select class="lstatus"><option ${a.status==="Present"?"selected":""}>Present</option><option ${a.status==="Absent"?"selected":""}>Absent</option><option ${a.status==="Late"?"selected":""}>Late</option><option ${a.status==="Excused"?"selected":""}>Excused</option></select></td><td><input class="lcomment" value="${esc(a.comment||"")}" placeholder="Optional"></td></tr>`}).join("")||emptyRow(4,"No learners are registered in this class.");}
+function saveClassAttendance(){let date=$("classDate").value||today(),cls=$("attendanceClass").value;let trs=[...document.querySelectorAll("#classAttRows tr[data-lid]")];if(!cls||!trs.length){alert("Select a class with registered learners.");return}db.classAttendance=db.classAttendance.filter(a=>!(a.date===date&&a.className===cls));trs.forEach(tr=>db.classAttendance.push({id:id(),date,className:cls,learnerId:tr.dataset.lid,status:tr.querySelector(".lstatus").value,comment:tr.querySelector(".lcomment").value}));save();alert("Class attendance saved.");}
+function renderDashboard(){
+ $("dashLearners").textContent=db.learners.length;$("dashTeachers").textContent=db.teachers.length;$("dashAssignments").textContent=db.assignments.length;$("dashHelp").textContent=db.requests.filter(r=>r.status!=="Resolved").length;
+ const ta=db.teacherAttendance.filter(a=>a.date===today()),tp=ta.filter(a=>a.status==="Present"||a.status==="Late").length;$("dashTeacherRate").textContent=ta.length?Math.round(tp/ta.length*100)+"%":"—";
+ const la=db.classAttendance.filter(a=>a.date===today()),lp=la.filter(a=>a.status==="Present"||a.status==="Late").length;$("dashLearnerRate").textContent=la.length?Math.round(lp/la.length*100)+"%":"—";
+ $("classSummary").innerHTML=db.classes.map(c=>`<p>${esc(c)} <b style="float:right">${db.learners.filter(l=>l.className===c).length} learners</b></p>`).join("")||"No classes";
+ const missing=db.classes.filter(c=>db.learners.some(l=>l.className===c)&&!db.classAttendance.some(a=>a.date===today()&&a.className===c));
+ $("priorities").innerHTML=`<p>• ${missing.length} class(es) still need attendance today.</p><p>• ${db.requests.filter(r=>r.status!=="Resolved").length} assistance request(s) need follow-up.</p><p>• ${db.teachers.length} teacher(s) registered.</p>`;
+}
+function renderProgress(){
+ $("progLearners").textContent=db.learners.length;$("progClasses").textContent=db.classes.filter(c=>db.learners.some(l=>l.className===c)).length;$("progRegisters").textContent=new Set(db.classAttendance.map(a=>a.date+"|"+a.className)).size;$("progResolved").textContent=db.requests.filter(r=>r.status==="Resolved").length;
+ $("progressRows").innerHTML=db.classes.map(c=>{let enrolled=db.learners.filter(l=>l.className===c).length,rec=db.classAttendance.filter(a=>a.date===today()&&a.className===c),p=rec.filter(a=>a.status==="Present"||a.status==="Late").length,ab=rec.filter(a=>a.status==="Absent").length,rate=rec.length?Math.round(p/rec.length*100):0;return `<tr><td>${esc(c)}</td><td>${enrolled}</td><td>${p}</td><td>${ab}</td><td>${rec.length?rate+"%":"Not recorded"} ${rec.length?`<div class="progress"><span style="width:${rate}%"></span></div>`:""}</td></tr>`}).join("");
+ let t=db.teacherAttendance.filter(a=>a.date===today()),present=t.filter(a=>a.status==="Present"||a.status==="Late").length;$("teacherProgress").textContent=t.length?`${present} of ${t.length} teachers present or late today (${Math.round(present/t.length*100)}%).`:"No attendance data recorded for today.";
+}
+function renderRegisterStatus(){$("reminderRegisterStatus").innerHTML=db.classes.map(c=>{let done=db.classAttendance.some(a=>a.date===today()&&a.className===c);return `<p>${esc(c)} — <span class="tag ${done?"green":"orange"}">${done?"Register saved":"Awaiting register"}</span></p>`}).join("")}
+function renderClassChips(){$("classChips").innerHTML=db.classes.map(c=>`<span class="tag">${esc(c)} <button class="danger" style="padding:2px 5px;margin-left:4px" onclick="deleteClass('${esc(c)}')">×</button></span>`).join(" ")}
+function addClass(){let c=$("newClass").value.trim().toUpperCase();if(!c)return;if(db.classes.includes(c)){alert("That class already exists.");return}db.classes.push(c);$("newClass").value="";save()}
+function deleteClass(c){if(db.learners.some(l=>l.className===c)){alert("Move or remove the learners in this class before deleting it.");return}if(confirm("Delete class "+c+"?")){db.classes=db.classes.filter(x=>x!==c);save()}}
+function saveSchoolSettings(){db.settings={school:$("schoolName").value,district:$("schoolDistrict").value,sector:$("schoolSector").value,year:$("schoolYear").value};save();alert("School details saved.")}
+function saveReminder(){db.reminder={time:$("reminderTime").value,message:$("reminderMessage").value,days:$("reminderDays").value};localStorage.setItem("wellarsDB",JSON.stringify(db));$("reminderStatus").textContent="Reminder settings saved on this device."}
+async function enableNotifications(){if(!("Notification"in window)){alert("This browser does not support notifications.");return}let p=await Notification.requestPermission();$("reminderStatus").textContent=p==="granted"?"Browser notifications enabled. Keep this website open for reminders.":"Notification permission was not granted."}
+function testReminder(){let msg=$("reminderMessage").value||"Please complete class attendance.";if("Notification"in window&&Notification.permission==="granted")new Notification("WELLARS WEBSITE",{body:msg});else alert(msg)}
+function checkReminder(){let r=db.reminder||defaults.reminder,now=new Date(),day=now.getDay(),clock=now.toTimeString().slice(0,5),key="wellarsReminderSent_"+today();if(clock===r.time&&(!localStorage.getItem(key))&&(r.days==="daily"||(day>=1&&day<=5))){if("Notification"in window&&Notification.permission==="granted")new Notification("WELLARS WEBSITE",{body:r.message});else console.log(r.message);localStorage.setItem(key,"1")}}
+function exportAttendance(kind){let data=kind==="teacher"?db.teacherAttendance.map(a=>({date:a.date,name:db.teachers.find(t=>t.id===a.teacherId)?.name,status:a.status,comment:a.comment})):db.classAttendance.map(a=>({date:a.date,class:a.className,name:db.learners.find(l=>l.id===a.learnerId)?.name,status:a.status,comment:a.comment}));downloadCSV(kind+"_attendance.csv",data)}
+function downloadCSV(filename,data){if(!data){data=db.learners.map(l=>({name:l.name,admission:l.admission,class:l.className}))}let keys=Object.keys(data[0]||{info:"No records"});let csv=[keys.join(","),...data.map(r=>keys.map(k=>'"'+String(r[k]??"").replaceAll('"','""')+'"').join(","))].join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=filename;a.click();URL.revokeObjectURL(a.href)}
+function backupData(){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.download="WELLARS_WEBSITE_backup_"+today()+".json";a.click();URL.revokeObjectURL(a.href)}
+$("restoreFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!d.teachers||!d.learners||!d.classes)throw Error();db={...structuredClone(defaults),...d};save();alert("Backup restored.")}catch(err){alert("That backup file is not valid.")}e.target.value=""}
+function resetData(){if(confirm("This permanently deletes all WELLARS WEBSITE records stored in this browser. Download a backup first. Continue?")){localStorage.removeItem("wellarsDB");db=structuredClone(defaults);save()}}
+const upper=[["English",50],["Mathematics",50],["Kinyarwanda",40],["E.S.T",40],["Social Studies",40],["French",20],["Mobility",20],["Talent & DDS",10],["Religion",10],["Music",10],["Sport",10]];
+const lower=[["Kinyarwanda",70],["English",60],["Mathematics",60],["Social Studies",20],["French",20],["Mobility",20],["E.S.T",10],["Talent & DDS",10],["Religion",10],["Music",10],["Sport",10]];
+function renderReportLearners(){renderOptions();buildReportInputs()}
+function buildReportInputs(){let subjects=$("reportLevel").value==="upper"?upper:lower;$("reportMarkRows").innerHTML=subjects.map(([s,m],i)=>`<tr data-subject="${esc(s)}" data-half="${m}"><td>${esc(s)}</td><td><input type="number" min="0" max="100" step=".1" class="score cat"></td><td><input type="number" min="0" max="100" step=".1" class="score exam"></td><td class="cv">0</td><td class="ev">0</td><td class="tt">0</td><td>${m*2}</td></tr>`).join("");$("reportMarkRows").querySelectorAll("input").forEach(i=>i.addEventListener("input",calcReport))}
+$("reportLevel").onchange=buildReportInputs;
+function calcReport(){let c=0,e=0,t=0,m=0;document.querySelectorAll("#reportMarkRows tr").forEach(r=>{let h=+r.dataset.half,cv=Math.min(100,+r.querySelector(".cat").value||0)*h/100,ev=Math.min(100,+r.querySelector(".exam").value||0)*h/100;r.querySelector(".cv").textContent=cv.toFixed(1);r.querySelector(".ev").textContent=ev.toFixed(1);r.querySelector(".tt").textContent=(cv+ev).toFixed(1);c+=cv;e+=ev;t+=cv+ev;m+=h*2});$("reportCatTotal").textContent=c.toFixed(1);$("reportExamTotal").textContent=e.toFixed(1);$("reportGrandTotal").textContent=t.toFixed(1);$("reportMax").textContent=m;return {c,e,t,m,pct:m?t/m*100:0}}
+function saveReportMarks(){let learner=$("reportLearner").value;if(!learner){alert("Select a learner first.");return}let key=learner+"|"+$("reportYear").value+"|"+$("reportTerm").value;db.reportMarks[key]={level:$("reportLevel").value,subjects:[...document.querySelectorAll("#reportMarkRows tr")].map(r=>({subject:r.dataset.subject,cat:r.querySelector(".cat").value,exam:r.querySelector(".exam").value}))};save();alert("Report marks saved.");}
+function buildReportCard(){let learner=db.learners.find(l=>l.id===$("reportLearner").value);if(!learner){alert("Select a learner first.");return}let sum=calcReport(),level=$("reportLevel").value,term=$("reportTerm").value,marks=[...document.querySelectorAll("#reportMarkRows tr")];let html=`<div style="text-align:center"><h2>${esc(db.settings.school||"WELLARS VISION ACADEMY")}</h2><b>REPORT FORM / ${level==="upper"?"UPPER LEVEL":"LOWER LEVEL"}</b></div><p><b>NAME:</b> ${esc(learner.name)} &nbsp; <b>NUMBER:</b> ${esc(learner.admission)} &nbsp; <b>CLASS:</b> ${esc(learner.className)}<br><b>ACADEMIC YEAR:</b> ${esc($("reportYear").value)} &nbsp; <b>TERM:</b> ${esc(term)}</p><table><thead><tr><th>SUBJECT</th><th>MAX CAT</th><th>MAX EX</th><th>MAX TOT</th><th>CAT</th><th>EX</th><th>TOT</th></tr></thead><tbody>`;marks.forEach(r=>{let h=+r.dataset.half,cv=+r.querySelector(".cv").textContent,ev=+r.querySelector(".ev").textContent;html+=`<tr><td>${esc(r.dataset.subject)}</td><td>${h}</td><td>${h}</td><td>${h*2}</td><td>${cv.toFixed(1)}</td><td>${ev.toFixed(1)}</td><td>${(cv+ev).toFixed(1)}</td></tr>`});html+=`<tr><th>TOTAL</th><td>${sum.m/2}</td><td>${sum.m/2}</td><td>${sum.m}</td><td>${sum.c.toFixed(1)}</td><td>${sum.e.toFixed(1)}</td><td>${sum.t.toFixed(1)}</td></tr></tbody></table><p><b>PERCENTAGE:</b> ${sum.pct.toFixed(1)}% &nbsp;&nbsp; <b>PLACE:</b> __________</p><p style="margin-top:35px">TEACHER'S SIGN: _____________________ &nbsp; PARENT'S SIGN: _____________________</p><p>OBSERVATION: __________________________________________________________</p>`;$("reportPreview").innerHTML=html}
+function loadSavedMarks(){let learner=$("reportLearner").value;if(!learner)return;let key=learner+"|"+$("reportYear").value+"|"+$("reportTerm").value,rec=db.reportMarks[key];if(!rec)return;$("reportLevel").value=rec.level;buildReportInputs();rec.subjects.forEach((s,i)=>{let r=$("reportMarkRows").rows[i];if(r){r.querySelector(".cat").value=s.cat;r.querySelector(".exam").value=s.exam}});calcReport()}
+$("reportLearner").onchange=loadSavedMarks;
+$("reportYear").onchange=loadSavedMarks;$("reportTerm").onchange=loadSavedMarks;
+function initSettings(){$("schoolName").value=db.settings.school;$("schoolDistrict").value=db.settings.district;$("schoolSector").value=db.settings.sector;$("schoolYear").value=db.settings.year;$("reminderTime").value=db.reminder.time;$("reminderMessage").value=db.reminder.message;$("reminderDays").value=db.reminder.days}
+initSettings();buildReportInputs();refreshAll();setInterval(checkReminder,15000);
+
+// ===== Supabase data adapter for the existing nine-table schema =====
+// Only the public publishable key is used in this browser. Never place a service-role key here.
+const DB_TABLES = {
+  learners:'learners', classes:'classes', teachers:'teachers', subjects:'subjects',
+  exam_marks:'exam_marks', learner_attendance:'learner_attendance',
+  teacher_attendance:'teacher_attendance', teacher_subjects:'teacher_subjects', profiles:'profiles'
+};
+let supabaseReady = false;
+let remoteSubjects = [];
+let remoteMarks = [];
+let localExtras = loadLocalExtras();
+function loadLocalExtras(){
+  try { const x=JSON.parse(localStorage.getItem('wellarsLocalExtras')||'{}'); return {...{requests:[],settings:structuredClone(defaults.settings),reminder:structuredClone(defaults.reminder),reportMarks:{}},...x}; }
+  catch { return {requests:[],settings:structuredClone(defaults.settings),reminder:structuredClone(defaults.reminder),reportMarks:{}}; }
+}
+function persistLocalExtras(){
+  localStorage.setItem('wellarsLocalExtras',JSON.stringify({requests:db.requests,settings:db.settings,reminder:db.reminder,reportMarks:db.reportMarks}));
+}
+function dbError(e,where){
+  console.error(where,e);
+  const msg=(e&&e.message)||String(e);
+  alert(where+': '+msg+'\n\nIf this is an RLS error, the existing Supabase policy is blocking this operation. No policy has been changed.');
+}
+function asId(v){return String(v??'');}
+function splitName(full){const a=String(full||'').trim().split(/\s+/);return {first_name:a.shift()||'',last_name:a.join(' ')||'-'};}
+async function fetchAll(table){const {data,error}=await supabaseClient.from(table).select('*');if(error)throw error;return data||[];}
+async function loadSupabaseData(){
+  const names=['learners','classes','teachers','subjects','exam_marks','learner_attendance','teacher_attendance','teacher_subjects'];
+  const got={};
+  for(const n of names) got[n]=await fetchAll(n);
+  remoteSubjects=got.subjects;
+  remoteMarks=got.exam_marks;
+  db.classes=got.classes.map(x=>x.class_name).filter(Boolean);
+  db.teachers=got.teachers.map(x=>({id:asId(x.id),dbId:x.id,name:x.full_name||'',staffId:asId(x.id),phone:x.phone_number||'',email:x.email||'',role:'Teacher',gender:x.gender||'',assignedSubject:x.assigned_subject||'',assignedClass:x.assigned_class||'',isActive:x.is_active!==false,authUserId:x.auth_user_id}));
+  db.learners=got.learners.map(x=>({id:asId(x.id),dbId:x.id,name:[x.first_name,x.last_name].filter(Boolean).join(' '),admission:x.admission_number||'',className:x.class_name,gender:x.gender||'',dob:x.date_of_birth||'',guardian:'',parentPhone:x.parent_contact||''}));
+  db.teacherAttendance=got.teacher_attendance.map(x=>({id:asId(x.id),dbId:x.id,teacherId:asId(x.teacher_id),date:x.attendance_date,status:x.status,comment:x.remarks||''}));
+  db.classAttendance=got.learner_attendance.map(x=>{const l=db.learners.find(z=>z.id===asId(x.learner_id));return {id:asId(x.id),dbId:x.id,learnerId:asId(x.learner_id),date:x.attendance_date,className:l?.className||'',status:x.status,comment:x.remarks||''};});
+  db.assignments=got.teacher_subjects.map(x=>({id:asId(x.id),dbId:x.id,teacher:asId(x.teacher_id),subject:remoteSubjects.find(s=>asId(s.id)===asId(x.subject_id))?.subject_name||'',className:x.class_name,year:$('schoolYear').value||'2026-2027',subjectId:x.subject_id}));
+  db.requests=localExtras.requests||[];
+  db.settings=localExtras.settings||structuredClone(defaults.settings);
+  db.reminder=localExtras.reminder||structuredClone(defaults.reminder);
+  db.reportMarks=localExtras.reportMarks||{};
+  refreshAll(); initSettings();
+  $('connectionState')?.remove();
+  const badge=document.querySelector('#page-dashboard .page-head .tag'); if(badge){badge.textContent='Connected to Supabase · online records';badge.className='tag green';}
+}
+async function refreshRemote(){await loadSupabaseData();}
+// Replace the old browser-only save path: only auxiliary features without matching tables remain local.
+save=function(){persistLocalExtras();refreshAll();};
+// Learners: use the exact public.learners columns.
+$('learnerForm').onsubmit=async e=>{e.preventDefault();const f=formData(e.target),n=splitName(f.name);try{
+ const payload={first_name:n.first_name,last_name:n.last_name,class_name:f.className,parent_contact:f.parentPhone||null,gender:f.gender||null,date_of_birth:f.dob||null,admission_number:f.admission||null};
+ const {error}=await supabaseClient.from('learners').insert(payload);if(error)throw error;e.target.reset();await refreshRemote();alert('Learner registered online.');
+ }catch(err){dbError(err,'Could not register learner');}};
+function showTeacherInviteStatus(message, failed=false){
+  const status=$('teacherInviteStatus');
+  status.textContent=message;
+  status.classList.toggle('login-error',failed);
+}
+const unconfirmedTeacherInvites=new Set();
+async function findTeachersByEmail(email){
+  const pattern=email.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const {data,error}=await supabaseClient.from('teachers').select('auth_user_id')
+    .filter('email','imatch',`^[[:space:]]*${pattern}[[:space:]]*$`).limit(2);
+  if(error) throw new Error('Could not check for an existing teacher record. No invitation was requested.');
+  return data;
+}
+async function inviteTeacher(payload){
+  const matching=await findTeachersByEmail(payload.email);
+  if(matching.some(teacher=>teacher.auth_user_id)) throw new Error('This email is already linked to a teacher account. No new invitation was sent.');
+  if(matching.length) throw new Error('A teacher record already uses this email but is not linked to sign-in. Ask the Supabase project administrator to reconcile it before inviting.');
+  if(unconfirmedTeacherInvites.has(payload.email)) throw new Error('An earlier invitation attempt could not be confirmed. Ask the Supabase project administrator to check Auth before retrying.');
+
+  const {data,error}=await supabaseClient.functions.invoke('invite-teacher',{body:payload}).catch(error=>({error}));
+  if(!error && data?.success===true && data.teacher_id) return 'Teacher registered and invitation sent.';
+
+  const status=error?.context?.status;
+  if(status===401) throw new Error('Your session has expired. Sign in again as an administrator.');
+  if(status===403) throw new Error('Only an administrator can invite a teacher.');
+  if(status===400){
+    const details=await error.context.json().catch(()=>null);
+    if(typeof details?.error==='string' && details.error) throw new Error(details.error);
+  }
+  if((await findTeachersByEmail(payload.email).catch(()=>[])).some(teacher=>teacher.auth_user_id)){
+    return 'The teacher account is already linked. No retry is needed.';
+  }
+  unconfirmedTeacherInvites.add(payload.email);
+  throw new Error('Could not confirm the invitation. Ask the Supabase project administrator to check Auth and the teacher record before retrying.');
+}
+$('teacherForm').onsubmit=async event=>{
+  event.preventDefault();
+  const submit=$('teacherInviteSubmit');
+  if(submit.disabled) return;
+  if(activeRole!=='admin') return showTeacherInviteStatus('Sign in as an administrator to invite a teacher.',true);
+  const form=event.currentTarget;
+  const fields=formData(form);
+  const payload={full_name:fields.name.trim(),email:fields.email.trim().toLowerCase(),phone_number:fields.phone.trim()||null};
+  if(!payload.full_name || !payload.email) return showTeacherInviteStatus('Enter a full name and email address.',true);
+
+  submit.disabled=true;
+  showTeacherInviteStatus('Checking the teacher record and sending the invitation…');
+  try{
+    const send=()=>inviteTeacher(payload);
+    const message=await (navigator.locks ? navigator.locks.request(`wellars-teacher-invite:${payload.email}`,send) : send());
+    form.reset();
+    showTeacherInviteStatus(message);
+    try{await refreshRemote();}catch{showTeacherInviteStatus(`${message} Reload the page to refresh the teacher list.`);}
+  }catch(error){
+    showTeacherInviteStatus(error.message||'The invitation could not be confirmed. Check the teacher record before retrying.',true);
+  }finally{submit.disabled=false;}
+};
+// Classes use the existing class_name column and database-generated bigint id.
+addClass=async function(){const c=$('newClass').value.trim().toUpperCase();if(!c)return;try{const {error}=await supabaseClient.from('classes').insert({class_name:c});if(error)throw error;$('newClass').value='';await refreshRemote();}catch(e){dbError(e,'Could not add class');}};
+deleteClass=async function(c){if(db.learners.some(l=>l.className===c)){alert('Move or remove the learners in this class before deleting it.');return;}if(!confirm('Delete class '+c+'?'))return;try{const {error}=await supabaseClient.from('classes').delete().eq('class_name',c);if(error)throw error;await refreshRemote();}catch(e){dbError(e,'Could not delete class');}};
+// Course assignment: find/create the subject, then insert the existing teacher_subjects relation.
+$('assignmentForm').onsubmit=async e=>{e.preventDefault();const f=formData(e.target);try{
+ let subj=remoteSubjects.find(s=>s.subject_name.toLowerCase()===f.subject.trim().toLowerCase());
+ if(!subj){const r=await supabaseClient.from('subjects').insert({subject_name:f.subject.trim()}).select().single();if(r.error)throw r.error;subj=r.data;remoteSubjects.push(subj);}
+ const {error}=await supabaseClient.from('teacher_subjects').insert({teacher_id:Number(f.teacher),subject_id:subj.id,class_name:f.className});if(error)throw error;e.target.reset();await refreshRemote();alert('Course assignment saved online.');
+ }catch(err){dbError(err,'Could not assign course');}};
+// Attendance uses the existing date/status/remarks columns. Update existing record where found, otherwise insert.
+saveTeacherAttendance=async function(){const date=$('teacherDate').value||today();try{
+ for(const tr of document.querySelectorAll('#teacherAttRows tr[data-tid]')){const teacherId=Number(tr.dataset.tid),status=tr.querySelector('.tstatus').value,remarks=tr.querySelector('.tcomment').value;
+  const found=await supabaseClient.from('teacher_attendance').select('id').eq('teacher_id',teacherId).eq('attendance_date',date).maybeSingle();if(found.error)throw found.error;
+  const payload={teacher_id:teacherId,attendance_date:date,status,remarks};const res=found.data?await supabaseClient.from('teacher_attendance').update(payload).eq('id',found.data.id):await supabaseClient.from('teacher_attendance').insert(payload);if(res.error)throw res.error;
+ }
+ await refreshRemote();alert('Teacher attendance saved online.');
+ }catch(e){dbError(e,'Could not save teacher attendance');}};
+saveClassAttendance=async function(){const date=$('classDate').value||today(),trs=[...document.querySelectorAll('#classAttRows tr[data-lid]')];if(!trs.length){alert('No learners to save for this class.');return;}try{
+ for(const tr of trs){const learnerId=Number(tr.dataset.lid),status=tr.querySelector('.lstatus').value,remarks=tr.querySelector('.lcomment').value;
+  const found=await supabaseClient.from('learner_attendance').select('id').eq('learner_id',learnerId).eq('attendance_date',date).maybeSingle();if(found.error)throw found.error;
+  const payload={learner_id:learnerId,attendance_date:date,status,remarks};const res=found.data?await supabaseClient.from('learner_attendance').update(payload).eq('id',found.data.id):await supabaseClient.from('learner_attendance').insert(payload);if(res.error)throw res.error;
+ }
+ await refreshRemote();alert('Learner attendance saved online.');
+ }catch(e){dbError(e,'Could not save learner attendance');}};
+// Delete actions are routed only to the corresponding existing table. Auxiliary requests remain local.
+removeItem=async function(key,itemId){if(!confirm('Remove this record?'))return;try{
+ if(key==='requests'){db.requests=db.requests.filter(x=>String(x.id)!==String(itemId));save();return;}
+ const map={learners:'learners',teachers:'teachers',assignments:'teacher_subjects'};const table=map[key];if(!table)throw new Error('This record type cannot be deleted here.');
+ const {error}=await supabaseClient.from(table).delete().eq('id',Number(itemId));if(error)throw error;await refreshRemote();
+ }catch(e){dbError(e,'Could not remove record');}};
+toggleRequest=function(i){const r=db.requests.find(x=>String(x.id)===String(i));if(r){r.status=r.status==='Resolved'?'Open':'Resolved';save();}};
+// Save combined converted mark to exam_marks. CAT/exam split is retained only in the local auxiliary backup.
+saveReportMarks=async function(){const learner=$('reportLearner').value;if(!learner){alert('Select a learner first.');return;}const key=learner+'|'+$('reportYear').value+'|'+$('reportTerm').value;const components=[...document.querySelectorAll('#reportMarkRows tr')].map(r=>({subject:r.dataset.subject,cat:r.querySelector('.cat').value,exam:r.querySelector('.exam').value}));db.reportMarks[key]={level:$('reportLevel').value,subjects:components};persistLocalExtras();try{
+ const sums=calcReport(),learnerId=Number(learner),term=$('reportTerm').value,year=$('reportYear').value;
+ for(const r of document.querySelectorAll('#reportMarkRows tr')){const subjectName=r.dataset.subject;let subject=remoteSubjects.find(s=>s.subject_name.toLowerCase()===subjectName.toLowerCase());if(!subject){const sr=await supabaseClient.from('subjects').insert({subject_name:subjectName}).select().single();if(sr.error)throw sr.error;subject=sr.data;remoteSubjects.push(subject);}
+  const half=Number(r.dataset.half),catRaw=Number(r.querySelector('.cat').value)||0,examRaw=Number(r.querySelector('.exam').value)||0,catConverted=Number(r.querySelector('.cv').textContent),examConverted=Number(r.querySelector('.ev').textContent),combined=catConverted+examConverted;
+  const existing=await supabaseClient.from('exam_marks').select('id').eq('learner_id',learnerId).eq('subject_id',subject.id).eq('term',term).eq('academic_year',year).maybeSingle();if(existing.error)throw existing.error;
+  const payload={learner_id:learnerId,subject_id:subject.id,term,academic_year:year,cat_marks:catRaw,examination_marks:examRaw,marks:combined,status:activeRole==='admin'?'approved':'pending',submitted_by:currentProfile?.id||null,submitted_at:new Date().toISOString()};
+  if(existing.data){const up=await supabaseClient.from('exam_marks').update(payload).eq('id',existing.data.id);if(up.error)throw up.error;}else{const ins=await supabaseClient.from('exam_marks').insert(payload);if(ins.error)throw ins.error;}
+ }
+ alert('CAT marks, examination marks and combined converted totals saved online separately.');
+ }catch(e){dbError(e,'Could not save examination marks');}};
+// Report data: load combined online marks into the exam side of the original calculator.
+loadSavedMarks=async function(){const learner=$('reportLearner').value;if(!learner)return;const key=learner+'|'+$('reportYear').value+'|'+$('reportTerm').value;const local=db.reportMarks[key];if(local){$('reportLevel').value=local.level;buildReportInputs();local.subjects.forEach((s,i)=>{const r=$('reportMarkRows').rows[i];if(r){r.querySelector('.cat').value=s.cat;r.querySelector('.exam').value=s.exam;}});calcReport();return;}
+ try{const {data,error}=await supabaseClient.from('exam_marks').select('subject_id,marks,cat_marks,examination_marks').eq('learner_id',Number(learner)).eq('term',$('reportTerm').value).eq('academic_year',$('reportYear').value);if(error)throw error;if(!data?.length)return;buildReportInputs();for(const item of data){const sub=remoteSubjects.find(s=>Number(s.id)===Number(item.subject_id));const row=[...document.querySelectorAll('#reportMarkRows tr')].find(r=>r.dataset.subject.toLowerCase()===sub?.subject_name?.toLowerCase());if(row){const half=Number(row.dataset.half);if(item.cat_marks!==null&&item.cat_marks!==undefined&&item.examination_marks!==null&&item.examination_marks!==undefined){row.querySelector('.cat').value=item.cat_marks;row.querySelector('.exam').value=item.examination_marks;}else{row.querySelector('.cat').value=0;row.querySelector('.exam').value=half?Math.min(100,Number(item.marks)/half*100):0;}}}calcReport();
+ }catch(e){dbError(e,'Could not load saved marks');}};
+// Keep local-only reminder and restore operations separate from the nine remote tables.
+saveReminder=function(){db.reminder={time:$('reminderTime').value,message:$('reminderMessage').value,days:$('reminderDays').value};save();$('reminderStatus').textContent='Reminder settings saved on this device.';};
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d!=='object')throw new Error('Invalid backup file');db.requests=Array.isArray(d.requests)?d.requests:db.requests;db.settings=d.settings||db.settings;db.reminder=d.reminder||db.reminder;db.reportMarks=d.reportMarks||db.reportMarks;save();initSettings();alert('Local-only backup information restored. Learners, teachers, classes and attendance must be migrated separately after checking duplicates and RLS permissions.');}catch(err){alert('That backup file could not be restored: '+err.message);}e.target.value='';};
+// Existing local-only support requests, school details, reminder preferences and their backups are preserved.
+saveSchoolSettings=function(){db.settings={school:$('schoolName').value,district:$('schoolDistrict').value,sector:$('schoolSector').value,year:$('schoolYear').value};save();alert('School details saved on this device. The nine-table database has no school-settings table.');};
+// Hide destructive local reset because mapped online records must never be reset through browser storage.
+resetData=function(){if(confirm("Delete only this device’s local assistance requests, settings, reminders and CAT/exam split backup? Online school records will not be deleted.")){localStorage.removeItem("wellarsLocalExtras");localExtras=loadLocalExtras();db.requests=[];db.reportMarks={};db.settings=structuredClone(defaults.settings);db.reminder=structuredClone(defaults.reminder);save();initSettings();}};
+function initRemoteUI(){const notice=document.querySelector('#page-settings .notice');if(notice)notice.textContent='Online learners, teachers, classes, assignments, marks and attendance are stored in your existing Supabase tables. Assistance requests, school settings, reminder preferences and CAT/exam split details remain in this browser because no matching columns/tables exist.';const reset=document.querySelector('#page-settings button.danger');if(reset)reset.textContent='Delete local auxiliary data only';}
+
+// Supabase Authentication: demo credentials are no longer accepted.
+let activeRole = null;
+let currentProfile = null;
+let teacherInviteClient = null;
+let invitedTeacherEmail = '';
+function applyRole(profile){
+  const role=profile.role;
+  currentProfile=profile;
+  activeRole = role;
+  $("loginScreen").style.display = "none";
+  $("accountLabel").textContent = role === "admin" ? "ADMINISTRATOR WORKSPACE" : "TEACHER WORKSPACE";
+  document.querySelectorAll('nav button[data-page]').forEach(b=>{
+    const page=b.dataset.page;
+    const allowed = role==="admin" ||
+      ["dashboard","teacherAttendance","assignments","classAttendance","assistance","reminders","reports"].includes(page);
+    b.style.display = allowed ? "" : "none";
+  });
+  showPage("dashboard");
+}
+async function loadUserProfile(user, client=supabaseClient){
+  const {data,error}=await client.from("profiles").select("id, full_name, role").eq("id",user.id).maybeSingle();
+  if(error) throw error;
+  if(!data || !["admin","teacher"].includes(data.role)) throw new Error("Your account profile is not set up. Please contact the school administrator.");
+  return data;
+}
+function showTeacherPasswordSetup(show){
+  $("loginForm").classList.toggle("hidden",show);
+  $("teacherPasswordForm").classList.toggle("hidden",!show);
+  $("loginHelp").classList.toggle("hidden",show);
+  $("loginIntro").textContent=show ? "Set a password to finish accepting your teacher invitation." : "Sign in to the school management workspace.";
+}
+async function finishTeacherPasswordSetup(message){
+  if(teacherInviteClient) await teacherInviteClient.auth.signOut({scope:"local"}).catch(()=>{});
+  teacherInviteClient=null;
+  $("teacherPasswordForm").reset();
+  showTeacherPasswordSetup(false);
+  $("loginRole").value="teacher";
+  $("loginUsername").value=invitedTeacherEmail;
+  $("loginError").textContent=message;
+}
+$("teacherPasswordForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const submit=$("teacherPasswordSubmit");
+  if(submit.disabled || !teacherInviteClient) return;
+  const password=$("teacherPassword").value;
+  if(password!==$("teacherPasswordConfirm").value){
+    $("loginError").textContent="The passwords do not match.";
+    return;
+  }
+  submit.disabled=true;
+  $("teacherPasswordCancel").disabled=true;
+  $("loginError").textContent="";
+  try{
+    const {error}=await teacherInviteClient.auth.updateUser({password});
+    if(error) throw error;
+    await finishTeacherPasswordSetup("");
+    $("loginIntro").textContent="Password set. Sign in with your teacher email and new password.";
+    $("loginPassword").focus();
+  }catch(error){
+    $("loginError").textContent=error.message||"Could not set your password. Please contact the school administrator.";
+  }finally{
+    submit.disabled=false;
+    $("teacherPasswordCancel").disabled=false;
+  }
+});
+$("teacherPasswordCancel").addEventListener("click",async()=>{
+  const cancel=$("teacherPasswordCancel");
+  const submit=$("teacherPasswordSubmit");
+  cancel.disabled=true;
+  submit.disabled=true;
+  await finishTeacherPasswordSetup("If you did not set a password, contact your school administrator before signing in.");
+  cancel.disabled=false;
+  submit.disabled=false;
+});
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const submit=$("loginSubmit");
+  if(submit.disabled) return;
+  const email=$("loginUsername").value.trim();
+  const password=$("loginPassword").value;
+  const requestedRole=$("loginRole").value;
+  const oldText=submit.textContent; submit.disabled=true; submit.textContent="Signing in...";
+  $("loginError").textContent="";
+  let signedIn=false;
+  try{
+    const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+    if(error) throw error;
+    signedIn=true;
+    const profile=await loadUserProfile(data.user);
+    if(profile.role!==requestedRole){
+      throw new Error("The selected account type does not match your school account role.");
+    }
+    $("loginError").textContent="";
+    await loadSupabaseData(); initRemoteUI(); applyRole(profile);
+  }catch(err){
+    if(signedIn) await supabaseClient.auth.signOut({scope:"local"}).catch(()=>{});
+    $("loginError").textContent=err.message || "Sign-in failed. Check your email and password.";
+  }finally{submit.disabled=false;submit.textContent=oldText;}
+});
+$("logoutBtn").addEventListener("click",async()=>{
+  await supabaseClient.auth.signOut();
+  activeRole=null; currentProfile=null;
+  $("loginPassword").value="";
+  $("loginIntro").textContent="Sign in to the school management workspace.";
+  $("loginScreen").style.display="flex";
+  document.querySelectorAll('nav button[data-page]').forEach(b=>b.style.display="");
+});
+// Restore a valid session when the user reopens the website.
+(async()=>{
+  try{
+    if(isTeacherInviteCallback){
+      const params=new URLSearchParams(window.location.hash.slice(1));
+      if(params.get('type')!=='invite' || !params.has('access_token') || params.has('error_code')) throw new Error('The teacher invitation is invalid or expired. Contact your school administrator.');
+      teacherInviteClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+        auth:{persistSession:false,autoRefreshToken:false,storageKey:'wellars-teacher-invite'}
+      });
+      const {data:{user},error}=await teacherInviteClient.auth.getUser();
+      if(error || !user) throw new Error('The teacher invitation is invalid or expired. Contact your school administrator.');
+      const profile=await loadUserProfile(user,teacherInviteClient);
+      if(profile.role!=='teacher') throw new Error('This invitation does not match a teacher account. Contact your school administrator.');
+      invitedTeacherEmail=user.email||'';
+      showTeacherPasswordSetup(true);
+      $("teacherPassword").focus();
+      return;
+    }
+    const {data:{session},error}=await supabaseClient.auth.getSession();
+    if(error) throw error;
+    if(session){const profile=await loadUserProfile(session.user);await loadSupabaseData();initRemoteUI();applyRole(profile);}
+  }catch(error){
+    if(isTeacherInviteCallback){
+      await finishTeacherPasswordSetup(error.message||'Could not open the teacher invitation. Contact your school administrator.');
+    }else{
+      await supabaseClient.auth.signOut({scope:"local"}).catch(()=>{});
+      $("loginError").textContent="Could not restore your session. Please sign in again.";
+    }
+  }finally{
+    if(isTeacherInviteCallback && window.location.hash) window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);
+    $("loginSubmit").disabled=false;
+  }
+})();
+
+</script></body></html>
