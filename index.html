@@ -421,7 +421,7 @@ removeItem=async function(key,itemId){if(!confirm('Remove this record?'))return;
  }catch(e){dbError(e,'Could not remove record');}};
 toggleRequest=function(i){const r=db.requests.find(x=>String(x.id)===String(i));if(r){r.status=r.status==='Resolved'?'Open':'Resolved';save();}};
 // Save combined converted mark to exam_marks. CAT/exam split is retained only in the local auxiliary backup.
-saveReportMarks=async function(){const learner=$('reportLearner').value;if(!learner){alert('Select a learner first.');return;}const key=learner+'|'+$('reportYear').value+'|'+$('reportTerm').value;const components=[...document.querySelectorAll('#reportMarkRows tr')].map(r=>({subject:r.dataset.subject,cat:r.querySelector('.cat').value,exam:r.querySelector('.exam').value}));db.reportMarks[key]={level:$('reportLevel').value,subjects:components};persistLocalExtras();try{
+saveReportMarks=async function(){const learner=$('reportLearner').value;if(!learner){alert('Select a learner first.');return;}const visibleRows=[...document.querySelectorAll('#reportMarkRows tr[data-subject]')];if(!visibleRows.length){alert('There are no assigned subjects to save for this learner.');return;}if(activeRole==='teacher'){const assigned=new Set(wellarsTeacherAssignments().filter(a=>String(a.className)===String(db.learners.find(l=>String(l.id)===String(learner))?.className)).map(a=>wellarsNormalSubject(a.subject)));if(visibleRows.some(r=>!assigned.has(wellarsNormalSubject(r.dataset.subject)))){alert('A subject is outside your assigned subjects. Refresh the page and try again.');return;}}const key=learner+'|'+$('reportYear').value+'|'+$('reportTerm').value;const components=[...document.querySelectorAll('#reportMarkRows tr')].map(r=>({subject:r.dataset.subject,cat:r.querySelector('.cat').value,exam:r.querySelector('.exam').value}));db.reportMarks[key]={level:$('reportLevel').value,subjects:components};persistLocalExtras();try{
  const sums=calcReport(),learnerId=Number(learner),term=$('reportTerm').value,year=$('reportYear').value;
  for(const r of document.querySelectorAll('#reportMarkRows tr')){const subjectName=r.dataset.subject;let subject=remoteSubjects.find(s=>s.subject_name.toLowerCase()===subjectName.toLowerCase());if(!subject){const sr=await supabaseClient.from('subjects').insert({subject_name:subjectName}).select().single();if(sr.error)throw sr.error;subject=sr.data;remoteSubjects.push(subject);}
   const half=Number(r.dataset.half),catRaw=Number(r.querySelector('.cat').value)||0,examRaw=Number(r.querySelector('.exam').value)||0,catConverted=Number(r.querySelector('.cv').textContent),examConverted=Number(r.querySelector('.ev').textContent),combined=catConverted+examConverted;
@@ -664,5 +664,144 @@ $("logoutBtn").addEventListener("click",async()=>{
     $("loginSubmit").disabled=false;
   }
 })();
+
+
+// ===== Teacher access: filter report cards and class registers by saved assignments =====
+// The database RLS policies remain the final security boundary; these filters also
+// keep the teacher interface limited to their assigned classes and subjects.
+function wellarsTeacherRecord(){
+  if(activeRole!=="teacher" || !currentProfile) return null;
+  return db.teachers.find(t=>String(t.authUserId||"")===String(currentProfile.id)) || null;
+}
+function wellarsTeacherAssignments(){
+  const teacher=wellarsTeacherRecord();
+  if(!teacher) return [];
+  return db.assignments.filter(a=>String(a.teacher)===String(teacher.id));
+}
+function wellarsTeacherClasses(){
+  return [...new Set(wellarsTeacherAssignments().map(a=>String(a.className||"")).filter(Boolean))];
+}
+function wellarsClassLevel(className){
+  const match=String(className||"").trim().match(/^P\s*(\d+)/i);
+  if(!match) return null;
+  return Number(match[1])<=3 ? "lower" : "upper";
+}
+function wellarsNormalSubject(name){
+  return String(name||"").trim().toLowerCase().replace(/[.\s_-]+/g,"");
+}
+function wellarsSubjectList(){
+  const learner=db.learners.find(l=>String(l.id)==String($("reportLearner").value));
+  const level=wellarsClassLevel(learner?.className) || $("reportLevel").value || "upper";
+  $("reportLevel").value=level;
+  const standard=level==="upper"?upper:lower;
+  if(activeRole!=="teacher") return standard;
+  const allowed=new Set(wellarsTeacherAssignments()
+    .filter(a=>String(a.className)===String(learner?.className))
+    .map(a=>wellarsNormalSubject(a.subject)));
+  return standard.filter(([subject])=>allowed.has(wellarsNormalSubject(subject)));
+}
+function wellarsRefreshScopedUI(){
+  if(activeRole!=="teacher") return;
+  const allowedClasses=new Set(wellarsTeacherClasses());
+  const learnerSelect=$("reportLearner");
+  const selected=learnerSelect.value;
+  const visibleLearners=db.learners.filter(l=>allowedClasses.has(String(l.className)));
+  learnerSelect.innerHTML='<option value="">Select learner</option>'+
+    visibleLearners.map(l=>`<option value="${esc(l.id)}">${esc(l.name)} — ${esc(l.className)}</option>`).join("");
+  if(visibleLearners.some(l=>String(l.id)===String(selected))) learnerSelect.value=selected;
+  const classSelect=$("attendanceClass");
+  const previous=classSelect.value;
+  classSelect.innerHTML=wellarsTeacherClasses().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("") ||
+    '<option value="">No assigned class</option>';
+  if(wellarsTeacherClasses().includes(previous)) classSelect.value=previous;
+  else if(classSelect.options.length) classSelect.selectedIndex=0;
+  renderClassAttendance();
+  buildReportInputs();
+}
+const wellarsOriginalApplyRole=applyRole;
+applyRole=function(profile){
+  wellarsOriginalApplyRole(profile);
+  if(profile.role==="teacher"){
+    document.querySelectorAll('nav button[data-page="teachers"],nav button[data-page="teacherAttendance"],nav button[data-page="assignments"],nav button[data-page="learners"],nav button[data-page="progress"],nav button[data-page="settings"]').forEach(b=>b.style.display="none");
+    wellarsRefreshScopedUI();
+  }
+};
+const wellarsOriginalRenderOptions=renderOptions;
+renderOptions=function(){
+  wellarsOriginalRenderOptions();
+  if(activeRole==="teacher"){
+    const classes=wellarsTeacherClasses();
+    const classSelect=$("attendanceClass");
+    const keep=classSelect.value;
+    classSelect.innerHTML=classes.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("") || '<option value="">No assigned class</option>';
+    if(classes.includes(keep)) classSelect.value=keep;
+    const learnerSelect=$("reportLearner");
+    const chosen=learnerSelect.value;
+    const learners=db.learners.filter(l=>classes.includes(String(l.className)));
+    learnerSelect.innerHTML='<option value="">Select learner</option>'+learners.map(l=>`<option value="${esc(l.id)}">${esc(l.name)} — ${esc(l.className)}</option>`).join("");
+    if(learners.some(l=>String(l.id)===String(chosen))) learnerSelect.value=chosen;
+  }
+};
+buildReportInputs=function(){
+  const subjects=wellarsSubjectList();
+  $("reportMarkRows").innerHTML=subjects.map(([s,m])=>`<tr data-subject="${esc(s)}" data-half="${m}"><td>${esc(s)}</td><td><input type="number" min="0" max="100" step=".1" class="score cat"></td><td><input type="number" min="0" max="100" step=".1" class="score exam"></td><td class="cv">0</td><td class="ev">0</td><td class="tt">0</td><td>${m*2}</td></tr>`).join("") ||
+    emptyRow(7,"No subjects are assigned to you for this learner's class. Contact the administrator if this is incorrect.");
+  $("reportMarkRows").querySelectorAll("input").forEach(i=>i.addEventListener("input",calcReport));
+  calcReport();
+};
+renderReportLearners=function(){renderOptions();buildReportInputs();};
+renderClassAttendance=function(){
+  const classes=activeRole==="teacher"?wellarsTeacherClasses():db.classes;
+  const current=$("attendanceClass").value;
+  if(activeRole==="teacher" && !classes.includes(current) && classes.length) $("attendanceClass").value=classes[0];
+  const cls=$("attendanceClass").value||classes[0]||"";
+  const date=$("classDate").value||today();
+  const saved=db.classAttendance.filter(a=>a.date===date&&a.className===cls);
+  const learners=db.learners.filter(l=>l.className===cls);
+  $("classAttRows").innerHTML=learners.map(l=>{
+    const a=saved.find(x=>String(x.learnerId)===String(l.id))||{};
+    return `<tr data-lid="${esc(l.id)}"><td>${esc(l.name)}</td><td>${esc(l.admission)}</td><td><select class="lstatus"><option ${a.status==="Present"?"selected":""}>Present</option><option ${a.status==="Absent"?"selected":""}>Absent</option><option ${a.status==="Late"?"selected":""}>Late</option><option ${a.status==="Excused"?"selected":""}>Excused</option></select></td><td><input class="lcomment" value="${esc(a.comment||"")}" placeholder="Optional"></td></tr>`;
+  }).join("")||emptyRow(4,activeRole==="teacher"?"No learners are registered in your assigned class.":"No learners are registered in this class.");
+};
+loadSavedMarks=async function(){
+  const learner=$("reportLearner").value;
+  if(!learner) { buildReportInputs(); return; }
+  buildReportInputs();
+  const key=learner+"|"+$("reportYear").value+"|"+$("reportTerm").value;
+  const local=db.reportMarks[key];
+  if(local?.subjects){
+    const byName=new Map(local.subjects.map(s=>[wellarsNormalSubject(s.subject),s]));
+    document.querySelectorAll("#reportMarkRows tr[data-subject]").forEach(row=>{
+      const saved=byName.get(wellarsNormalSubject(row.dataset.subject));
+      if(saved){row.querySelector(".cat").value=saved.cat??"";row.querySelector(".exam").value=saved.exam??"";}
+    });
+    calcReport();
+    return;
+  }
+  try{
+    const {data,error}=await supabaseClient.from("exam_marks")
+      .select("subject_id,cat_marks,examination_marks")
+      .eq("learner_id",Number(learner))
+      .eq("term",$("reportTerm").value)
+      .eq("academic_year",$("reportYear").value);
+    if(error) throw error;
+    for(const item of data||[]){
+      const subject=remoteSubjects.find(s=>Number(s.id)===Number(item.subject_id));
+      const row=[...document.querySelectorAll("#reportMarkRows tr[data-subject]")]
+        .find(r=>wellarsNormalSubject(r.dataset.subject)===wellarsNormalSubject(subject?.subject_name));
+      if(row && item.cat_marks!=null && item.examination_marks!=null){
+        row.querySelector(".cat").value=item.cat_marks;
+        row.querySelector(".exam").value=item.examination_marks;
+      }
+    }
+    calcReport();
+  }catch(e){dbError(e,"Could not load saved marks");}
+};
+$("reportLearner").onchange=loadSavedMarks;
+$("reportLevel").onchange=buildReportInputs;
+$("attendanceClass").onchange=renderClassAttendance;
+// Re-apply the scoped view after online data refreshes.
+const wellarsOriginalRefreshAll=refreshAll;
+refreshAll=function(){wellarsOriginalRefreshAll();if(activeRole==="teacher")wellarsRefreshScopedUI();};
 
 </script></body></html>
