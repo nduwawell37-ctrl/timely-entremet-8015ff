@@ -3,8 +3,24 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WELLARS WEBSITE | WELLARS VISION ACADEMY</title>
+ 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
+.school-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 15px;
+}
+
+.school-logo {
+  width: 85px;
+  height: 85px;
+  object-fit: contain;
+}
+
 :root{--navy:#102b4c;--blue:#1769aa;--blue2:#eaf3fb;--gold:#e4a817;--bg:#f3f6fa;--ink:#172334;--muted:#64748b;--line:#d8e1eb;--green:#16804a;--red:#b42318}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}
 header{height:auto;min-height:76px;background:linear-gradient(110deg,#102b4c,#1769aa);color:white;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -56,9 +72,18 @@ footer{text-align:center;color:#94a3b8;font-size:11px;padding:22px}
 <div class="login-screen" id="loginScreen">
   <div class="login-card">
     <div class="login-mark">W</div>
+    
+<div class="school-brand">
+  <img src="wellars-vision-academy-logo.png"
+       alt="WELLARS VISION ACADEMY Logo"
+       class="school-logo">
+  <div>
     <h2>WELLARS WEBSITE</h2>
     <div class="school">WELLARS VISION ACADEMY</div>
-    <p class="small" id="loginIntro">Sign in to the school management workspace.</p>
+  </div>
+</div>
+<p class="small" id="loginIntro">Sign in to the school management workspace.</p>
+
     <form id="loginForm">
       <div class="field"><label>Account type</label><select id="loginRole"><option value="admin">Administrator</option><option value="teacher">Teacher</option></select></div>
       <div class="field"><label>Email address</label><input id="loginUsername" type="email" autocomplete="username" required placeholder="Enter your registered email"></div>
