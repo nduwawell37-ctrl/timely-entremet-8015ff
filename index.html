@@ -136,6 +136,11 @@ footer{color:#8795a5;padding:25px}
 @media print{header,aside,.no-print,footer{display:none!important}.layout{display:block}main{padding:0}.page{display:none!important}#page-reports{display:block!important}.panel{box-shadow:none;border:0}}
 
 </style>
+
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#10243a">
+<meta name="application-name" content="WELLARS WEBSITE">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 </head>
 <body>
 
@@ -263,9 +268,12 @@ footer{color:#8795a5;padding:25px}
 </section>
 
 <section class="page" id="page-reports">
-<div class="page-head"><div><h2>Marks & Report Cards</h2><p class="sub">One place to enter marks, save or submit them, and generate the learner report card.</p></div></div>
+<div class="page-head"><div><h2>Marks & Report Cards</h2><p class="sub">Enter marks by class, submit them for review, manage saved examination marks, and generate learner report cards.</p></div></div>
 <div class="panel"><h3>Marks entry and submission</h3><p class="small">Choose the learner, term and academic year. Enter CAT and examination marks out of 100. The system converts them using the WEVISA subject maximums. Teachers see only their assigned subjects and classes.</p></div>
-<div class="panel no-print"><div class="grid"><div><label>Learner</label><select id="reportLearner"></select></div><div><label>Class level</label><select id="reportLevel"><option value="upper">Upper level (P4–P6)</option><option value="lower">Lower level (P1–P3)</option></select></div><div><label>Term</label><select id="reportTerm"><option>1st Term</option><option>2nd Term</option><option>3rd Term</option></select></div><div><label>Academic year</label><input id="reportYear" value="2026-2027"></div></div><p class="small">Enter CAT and examination marks out of 100. Each is converted to half of the subject's maximum, following the report-card pattern supplied.</p><div class="table-wrap"><table><thead><tr><th>Subject</th><th>CAT /100</th><th>Exam /100</th><th>CAT converted</th><th>Exam converted</th><th>Total</th><th>Maximum</th></tr></thead><tbody id="reportMarkRows"></tbody><tfoot><tr><th>TOTAL</th><th colspan="2"></th><th id="reportCatTotal">0</th><th id="reportExamTotal">0</th><th id="reportGrandTotal">0</th><th id="reportMax">0</th></tr></tfoot></table></div><div class="actions"><button onclick="buildReportCard()">Generate report card</button><button class="secondary" onclick="saveReportMarks()">Save marks</button><button class="gold" onclick="window.print()">Print / Save PDF</button></div></div>
+<div class="panel no-print"><h3>Class-based report card selection</h3><div class="grid"><div><label>Class</label><select id="reportClassFilter"><option value="">Select class</option></select></div><div><label>Learner</label><select id="reportLearner"></select></div><div><label>Term</label><select id="reportTerm"><option>1st Term</option><option>2nd Term</option><option>3rd Term</option></select></div><div><label>Academic year</label><input id="reportYear" value="2026-2027"></div></div><p class="small">Choose a class first, then select a learner to generate their individual school report card.</p></div>
+<div class="panel no-print" id="classBulkMarksPanel"><h3>Class-based marks entry</h3><p class="small">Select a class, subject, term and academic year. All learners in that class will appear together. Teacher submissions go to administrator review; administrator entries are saved as approved.</p><div class="grid"><div><label>Class</label><select id="bulkMarksClass"><option value="">Select class</option></select></div><div><label>Subject</label><select id="bulkMarksSubject"><option value="">Select subject</option></select></div><div><label>Term</label><select id="bulkMarksTerm"><option>1st Term</option><option>2nd Term</option><option>3rd Term</option></select></div><div><label>Academic year</label><input id="bulkMarksYear" value="2026-2027"></div></div><div class="actions"><button type="button" onclick="loadClassBulkMarks()">Show learners</button><button type="button" class="secondary" onclick="saveClassBulkMarks()">Submit class marks</button></div><p id="bulkMarksStatus" class="small" role="status"></p><div class="table-wrap"><table><thead><tr><th>Learner</th><th>Admission no.</th><th>CAT /100</th><th>Exam /100</th><th>Current status</th></tr></thead><tbody id="bulkMarksRows"><tr><td colspan="5">Choose a class and subject, then select Show learners.</td></tr></tbody></table></div></div>
+<div class="panel no-print" id="adminMarksDeletePanel" style="display:none"><h3>Administrator examination marks management</h3><p class="small">Administrators can find saved marks and delete selected examination records. Deletion is permanent. This does not delete learners, subjects or teacher accounts.</p><div class="grid"><div><label>Class</label><select id="deleteMarksClass"><option value="">Select class</option></select></div><div><label>Term</label><select id="deleteMarksTerm"><option>1st Term</option><option>2nd Term</option><option>3rd Term</option></select></div><div><label>Academic year</label><input id="deleteMarksYear" value="2026-2027"></div></div><div class="actions"><button type="button" onclick="loadAdminMarksForDeletion()">Find marks</button><button type="button" class="danger" onclick="deleteSelectedExamMarks()">Delete selected marks</button></div><p id="deleteMarksStatus" class="small" role="status"></p><div class="notice">Deletion history below is stored only in this browser. It is not a tamper-proof server audit log and can be lost if browser data is cleared.</div><h4>Recent deletion history on this device</h4><div id="markDeletionAudit" class="small">No local deletion history recorded.</div><div class="table-wrap"><table><thead><tr><th>Select</th><th>Learner</th><th>Subject</th><th>Term</th><th>CAT</th><th>Exam</th><th>Total</th><th>Status</th></tr></thead><tbody id="deleteMarksRows"><tr><td colspan="8">Choose class, term and year, then Find marks.</td></tr></tbody></table></div></div>
+<div class="panel no-print"><div class="grid"><div><label>Class level</label><select id="reportLevel"><option value="upper">Upper level (P4–P6)</option><option value="lower">Lower level (P1–P3)</option></select></div></div><p class="small">Enter CAT and examination marks out of 100. Each is converted to half of the subject's maximum, following the report-card pattern supplied.</p><div class="table-wrap"><table><thead><tr><th>Subject</th><th>CAT /100</th><th>Exam /100</th><th>CAT converted</th><th>Exam converted</th><th>Total</th><th>Maximum</th></tr></thead><tbody id="reportMarkRows"></tbody><tfoot><tr><th>TOTAL</th><th colspan="2"></th><th id="reportCatTotal">0</th><th id="reportExamTotal">0</th><th id="reportGrandTotal">0</th><th id="reportMax">0</th></tr></tfoot></table></div><div class="actions"><button onclick="buildReportCard()">Generate report card</button><button class="secondary" onclick="saveReportMarks()">Save marks</button><button class="gold" onclick="window.print()">Print / Save PDF</button></div></div>
 <div class="panel no-print" id="teacherReturnedMarksPanel" style="display:none"><div class="page-head"><div><h3>Returned marks — corrections required</h3><p class="small">Marks rejected by the administrator appear here. Correct the CAT and examination marks, then resubmit for review.</p></div><button class="secondary" type="button" onclick="loadTeacherReturnedMarks()">Refresh returned marks</button></div><p class="small" id="returnedMarksStatus" role="status">Returned marks have not been loaded yet.</p><div class="table-wrap"><table><thead><tr><th>Learner ID</th><th>Subject</th><th>Term / Year</th><th>Administrator comment</th><th>CAT /100</th><th>Exam /100</th><th>Action</th></tr></thead><tbody id="returnedMarksRows"><tr><td colspan="7">No returned marks loaded.</td></tr></tbody></table></div></div>
 <div class="panel no-print" id="adminMarksReviewPanel" style="display:none"><div class="page-head"><div><h3>Administrator marks review</h3><p class="small">Review teacher submissions before approving them for official report cards.</p></div><button class="secondary" type="button" onclick="loadPendingMarks()">Refresh submissions</button></div><p class="small" id="pendingMarksStatus" role="status">Pending submissions have not been loaded yet.</p><div class="table-wrap"><table><thead><tr><th>Learner</th><th>Class</th><th>Subject</th><th>Term</th><th>CAT /100</th><th>Exam /100</th><th>Converted total</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="pendingMarksRows"><tr><td colspan="9">Select refresh submissions to check for pending marks.</td></tr></tbody></table></div></div>
 <div class="panel no-print"><h3>Report card</h3><p class="small">After marks are entered or loaded, generate the report card preview below and print or save it as a PDF. Only approved online marks are treated as official for administrator report cards.</p></div>
@@ -276,6 +284,7 @@ footer{color:#8795a5;padding:25px}
 <div class="page-head"><div><h2>Settings & backup</h2><p class="sub">Manage school details, class list and protect your records.</p></div></div>
 <div class="panel"><h3>School information</h3><div class="grid"><div><label>School / website name</label><input id="schoolName" value="WELLARS VISION ACADEMY"></div><div><label>District</label><input id="schoolDistrict" value="MUSANZE"></div><div><label>Sector</label><input id="schoolSector" value="CYUVE"></div><div><label>Academic year</label><input id="schoolYear" value="2026-2027"></div></div><div class="actions"><button onclick="saveSchoolSettings()">Save school details</button></div></div>
 <div class="panel"><h3>Manage classes</h3><div class="grid"><div><label>Add class</label><input id="newClass" placeholder="e.g. P6"></div></div><div class="actions"><button onclick="addClass()">Add class</button></div><div id="classChips" class="actions"></div></div>
+<div class="panel" id="classTeacherAssignmentPanel"><h3>Class teacher assignments</h3><p class="small">Choose one class for each teacher. This uses the existing teacher assigned_class field and does not create or change database tables.</p><div class="table-wrap"><table><thead><tr><th>Teacher</th><th>Class teacher for</th></tr></thead><tbody id="classTeacherAssignmentRows"><tr><td colspan="2">Loading teachers…</td></tr></tbody></table></div><p class="small" id="classTeacherAssignmentStatus" role="status"></p></div>
 <div class="panel"><h3>Backup and restore</h3><p class="small">Export a backup file regularly. It contains teachers, learners, attendance, assignments, requests and report marks saved in this browser.</p><div class="actions"><button onclick="backupData()">Download full backup</button><button class="secondary" onclick="$('restoreFile').click()">Restore from backup</button><input id="restoreFile" class="hidden" type="file" accept=".json,application/json"></div><p class="notice">School records are still stored in this browser on this device during this first connection stage. They are not yet shared online. We will connect these records to the Supabase database in the next stage. Download backups regularly.</p><button class="danger" onclick="resetData()">Delete all locally stored data</button></div>
 </section>
 <footer>WELLARS WEBSITE · WELLARS VISION ACADEMY · School Management System</footer>
@@ -640,30 +649,52 @@ async function loadTeacherReturnedMarks(){
 }
 async function resubmitReturnedMark(markId,subjectId){
  if(activeRole!=='teacher' || !currentProfile?.id)return alert('Only the submitting teacher can resubmit these marks.');
- const cat=Number($(`returned-cat-${markId}`).value),exam=Number($(`returned-exam-${markId}`).value);
+ const catInput=$(`returned-cat-${markId}`),examInput=$(`returned-exam-${markId}`);
+ if(!catInput||!examInput)return alert('The correction fields are not available. Refresh the returned-marks list and try again.');
+ const cat=Number(catInput.value),exam=Number(examInput.value);
  if(!Number.isFinite(cat)||!Number.isFinite(exam)||cat<0||cat>100||exam<0||exam>100)return alert('Enter both corrected marks between 0 and 100.');
- const subject=remoteSubjects.find(x=>String(x.id)===String(subjectId));
- if(!subject) return alert('The subject record could not be found in the school subject list. Please contact the administrator.');
- // Resolve the report-card weighting from the learner's registered class, not
- // from the currently visible report-mark rows (which may belong to another learner).
- const markRecord=remoteMarks.find(x=>String(x.id)===String(markId));
- const learnerRecord=db.learners.find(x=>String(x.dbId??x.id)===String(markRecord?.learner_id));
- const level=wellarsClassLevel(learnerRecord?.className);
- if(!level) return alert('The learner class could not be identified. Please ask the administrator to check the learner record.');
- const configuredSubjects=level==='upper'?upper:lower;
- const configured=configuredSubjects.find(([name])=>wellarsNormalSubject(name)===wellarsNormalSubject(subject.subject_name));
- if(!configured) return alert("This subject is not configured for the learner report-card level. Please contact the administrator.");
- const half=Number(configured[1]);
- if(!Number.isFinite(half)||half<=0) return alert('The subject maximum mark is invalid. Please contact the administrator.');
- const catConverted=cat*half/100,examConverted=exam*half/100;
  try{
-  const {data,error}=await supabaseClient.from('exam_marks').update({cat_marks:cat,examination_marks:exam,marks:catConverted+examConverted,status:'pending',submitted_at:new Date().toISOString(),admin_comment:null}).eq('id',markId).eq('submitted_by',currentProfile.id).eq('status','returned').select('id').maybeSingle();
+  // Prefer the returned record's own subject_id and learner_id. If the page cache
+  // is incomplete, retrieve that exact returned record without changing any data.
+  let markRecord=remoteMarks.find(x=>String(x.id)===String(markId));
+  if(!markRecord){
+   const found=await supabaseClient.from('exam_marks').select('id,learner_id,subject_id,submitted_by,status')
+    .eq('id',Number(markId)).eq('submitted_by',currentProfile.id).eq('status','returned').maybeSingle();
+   if(found.error)throw found.error;
+   markRecord=found.data;
+  }
+  if(!markRecord || String(markRecord.submitted_by)!==String(currentProfile.id) || markRecord.status!=='returned')
+   throw new Error('This returned submission could not be verified as belonging to your account. Refresh the page and try again.');
+  const actualSubjectId=markRecord.subject_id??subjectId;
+  let subject=remoteSubjects.find(x=>String(x.id)===String(actualSubjectId));
+  if(!subject){
+   const found=await supabaseClient.from('subjects').select('id,subject_name').eq('id',Number(actualSubjectId)).maybeSingle();
+   if(found.error)throw found.error;
+   subject=found.data;
+  }
+  if(!subject?.subject_name)throw new Error('The subject linked to this returned mark is missing from the school subject records. Please contact the administrator.');
+  let learnerRecord=db.learners.find(x=>String(x.dbId??x.id)===String(markRecord.learner_id));
+  if(!learnerRecord){
+   const found=await supabaseClient.from('learners').select('id,class_name').eq('id',Number(markRecord.learner_id)).maybeSingle();
+   if(found.error)throw found.error;
+   if(found.data)learnerRecord={dbId:found.data.id,className:found.data.class_name};
+  }
+  const level=wellarsClassLevel(learnerRecord?.className);
+  if(!level)throw new Error('The learner class could not be identified from the learner record. Please ask the administrator to check it.');
+  const configuredSubjects=level==='upper'?upper:lower;
+  const configured=configuredSubjects.find(([name])=>wellarsNormalSubject(name)===wellarsNormalSubject(subject.subject_name));
+  if(!configured)throw new Error(`The subject “${subject.subject_name}” is not configured for ${learnerRecord.className}. Please ask the administrator to check the report-card subject list.`);
+  const half=Number(configured[1]);
+  if(!Number.isFinite(half)||half<=0)throw new Error('The subject maximum mark is invalid. Please contact the administrator.');
+  const converted=(cat*half/100)+(exam*half/100);
+  const {data,error}=await supabaseClient.from('exam_marks').update({cat_marks:cat,examination_marks:exam,marks:converted,status:'pending',submitted_at:new Date().toISOString(),admin_comment:null})
+   .eq('id',Number(markId)).eq('submitted_by',currentProfile.id).eq('status','returned').select('id').maybeSingle();
   if(error)throw error;
-  if(!data) throw new Error('No returned mark was updated. Refresh the page and confirm this submission still belongs to your account and is marked returned.');
+  if(!data)throw new Error('No returned mark was updated. Refresh the page and confirm this submission is still marked returned.');
   await refreshRemote();
   await loadTeacherReturnedMarks();
   alert('Corrected marks resubmitted. They are now PENDING administrator review and are not yet approved.');
- }catch(e){dbError(e,'Could not resubmit returned marks. The teacher UPDATE policy must permit returned → pending.');}
+ }catch(e){dbError(e,'Could not resubmit returned marks. No database policy has been changed.');}
 }
 
 // Report data: load combined online marks into the exam side of the original calculator.
@@ -937,7 +968,10 @@ function wellarsTeacherAssignments(){
   return db.assignments.filter(a=>String(a.teacher)===String(teacher.id));
 }
 function wellarsTeacherClasses(){
-  return [...new Set(wellarsTeacherAssignments().map(a=>String(a.className||"")).filter(Boolean))];
+  const teacher=wellarsTeacherRecord();
+  const assigned=wellarsTeacherAssignments().map(a=>String(a.className||""));
+  if(teacher?.assignedClass) assigned.push(String(teacher.assignedClass));
+  return [...new Set(assigned.filter(Boolean))];
 }
 function wellarsClassLevel(className){
   const match=String(className||"").trim().match(/^P\s*(\d+)/i);
@@ -983,7 +1017,7 @@ applyRole=function(profile){
   if(reviewPanel) reviewPanel.style.display=profile.role==='admin'?'block':'none';
   const returnedPanel=$('teacherReturnedMarksPanel');
   if(returnedPanel) returnedPanel.style.display=profile.role==='teacher'?'block':'none';
-  if(profile.role==='admin') setTimeout(()=>loadPendingMarks().catch(()=>{}),0);
+  if(profile.role==='admin') { setTimeout(()=>loadPendingMarks().catch(()=>{}),0); setTimeout(()=>wellarsRenderClassTeacherAssignments(),0); }
   if(profile.role==='teacher') setTimeout(()=>loadTeacherReturnedMarks().catch(()=>{}),0);
   if(profile.role==="teacher"){
     document.querySelectorAll('nav button[data-page="teachers"],nav button[data-page="teacherAttendance"],nav button[data-page="assignments"],nav button[data-page="learners"],nav button[data-page="progress"],nav button[data-page="settings"]').forEach(b=>b.style.display="none");
@@ -1067,9 +1101,29 @@ loadSavedMarks=async function(){
 $("reportLearner").onchange=loadSavedMarks;
 $("reportLevel").onchange=buildReportInputs;
 $("attendanceClass").onchange=renderClassAttendance;
+// Administrator class-teacher controls use the existing teachers.assigned_class column.
+function wellarsRenderClassTeacherAssignments(){
+ const panel=$("classTeacherAssignmentPanel"),body=$("classTeacherAssignmentRows");
+ if(!panel||!body)return;
+ panel.style.display=activeRole==="admin"?"block":"none";
+ if(activeRole!=="admin")return;
+ const options=db.classes.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+ body.innerHTML=db.teachers.map(t=>`<tr><td>${esc(t.name)} <small>(${esc(t.staffId)})</small></td><td><select aria-label="Class teacher class for ${esc(t.name)}" onchange="saveClassTeacherAssignment('${esc(t.dbId??t.id)}',this.value)"><option value="">Not a class teacher</option>${options}</select></td></tr>`).join("")||emptyRow(2,"No teachers registered.");
+ [...body.querySelectorAll("select")].forEach((select,i)=>{select.value=db.teachers[i]?.assignedClass||"";});
+}
+async function saveClassTeacherAssignment(teacherId,className){
+ if(activeRole!=="admin")return alert("Only the administrator can assign class teachers.");
+ const status=$("classTeacherAssignmentStatus");
+ try{
+  const {error}=await supabaseClient.from("teachers").update({assigned_class:className||null}).eq("id",Number(teacherId));
+  if(error)throw error;
+  status.textContent="Class teacher assignment saved.";
+  await refreshRemote();
+ }catch(e){status.textContent="Could not save class teacher assignment: "+(e?.message||String(e));}
+}
 // Re-apply the scoped view after online data refreshes.
 const wellarsOriginalRefreshAll=refreshAll;
-refreshAll=function(){wellarsOriginalRefreshAll();if(activeRole==="teacher")wellarsRefreshScopedUI();};
+refreshAll=function(){wellarsOriginalRefreshAll();if(activeRole==="teacher")wellarsRefreshScopedUI();if(activeRole==="admin")wellarsRenderClassTeacherAssignments();};
 
 
 // ===== WEVISA three-term A4 portrait report-card preview (test copy only) =====
@@ -1249,4 +1303,102 @@ async function buildReportCard(){
   $("reportPreview").innerHTML=html;
 }
 
-</script></body></html>
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(err => console.warn('App setup:', err)));
+}
+</script>
+
+<script>
+// WEVISA additions: class-first workflows, built on the existing Supabase tables.
+(function(){
+ const $id=id=>document.getElementById(id);
+ const norm=s=>String(s||'').trim().toLowerCase().replace(/[.\s_-]+/g,'');
+ const classSubjects=cls=>{const level=wellarsClassLevel(cls);return level==='upper'?upper:(level==='lower'?lower:[]);};
+ const subjectFor=(cls,name)=>classSubjects(cls).find(x=>norm(x[0])===norm(name));
+ const roleClasses=()=>activeRole==='teacher'?wellarsTeacherClasses():db.classes;
+ function fillClassSelect(id,includeBlank=true){const el=$id(id);if(!el)return;const old=el.value;const list=roleClasses();el.innerHTML=(includeBlank?'<option value="">Select class</option>':'')+list.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(list.includes(old))el.value=old;else if(list.length)el.value=list[0];}
+ function renderMarkDeletionAudit(){const el=$id('markDeletionAudit');if(!el)return;let rows=[];try{rows=JSON.parse(localStorage.getItem('wellarsMarkDeletionAudit')||'[]');}catch(e){}el.innerHTML=rows.length?rows.map(x=>`<div>${esc(new Date(x.deleted_at).toLocaleString())} — Record #${esc(x.id)} — ${esc((x.details||[]).join(' | '))} — by ${esc(x.administrator)}</div>`).join(''):'No local deletion history recorded.';}
+ function refreshClassControls(){['reportClassFilter','bulkMarksClass','deleteMarksClass'].forEach(id=>fillClassSelect(id));renderMarkDeletionAudit();
+  const rf=$id('reportClassFilter'); if(rf){const selected=$id('reportLearner')?.value||'';filterReportLearners(rf.value,selected);}
+  const b=$id('bulkMarksClass');if(b)refreshBulkSubjects();
+  if($id('adminMarksDeletePanel'))$id('adminMarksDeletePanel').style.display=activeRole==='admin'?'block':'none';
+  if($id('classBulkMarksPanel'))$id('classBulkMarksPanel').style.display=activeRole==='admin'||activeRole==='teacher'?'block':'none';
+ }
+ function filterReportLearners(cls,keep){const sel=$id('reportLearner');if(!sel)return;const learners=db.learners.filter(l=>(!cls||String(l.className)===String(cls))&&(activeRole!=='teacher'||wellarsTeacherClasses().includes(String(l.className))));sel.innerHTML='<option value="">Select learner</option>'+learners.map(l=>`<option value="${esc(l.id)}">${esc(l.name)} — ${esc(l.className)}</option>`).join('');if(learners.some(l=>String(l.id)===String(keep)))sel.value=keep;}
+ function refreshBulkSubjects(){const cls=$id('bulkMarksClass')?.value;const sel=$id('bulkMarksSubject');if(!sel)return;let list=classSubjects(cls);if(activeRole==='teacher'){const teacher=wellarsTeacherAssignments().filter(a=>String(a.className)===String(cls));const allowed=new Set(teacher.map(a=>norm(a.subject)));list=list.filter(x=>allowed.has(norm(x[0])));}sel.innerHTML='<option value="">Select subject</option>'+list.map(([name])=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');}
+ function setStatus(id,msg){const el=$id(id);if(el)el.textContent=msg;}
+ window.loadClassBulkMarks=async function(){
+  if(!supabaseReady)return alert('Connect to the school database before loading class marks.');
+  const cls=$id('bulkMarksClass').value,sub=$id('bulkMarksSubject').value,term=$id('bulkMarksTerm').value,year=$id('bulkMarksYear').value.trim();
+  if(!cls||!sub||!year)return alert('Select class, subject and academic year.');
+  if(activeRole==='teacher'&&!wellarsTeacherAssignments().some(a=>String(a.className)===cls&&norm(a.subject)===norm(sub)))return alert('This subject is not assigned to you for the selected class.');
+  const learners=db.learners.filter(l=>String(l.className)===cls);if(!learners.length){$id('bulkMarksRows').innerHTML='<tr><td colspan="5">No learners are registered in this class.</td></tr>';return;}
+  setStatus('bulkMarksStatus','Loading saved marks…');
+  try{
+   const subject=remoteSubjects.find(x=>norm(x.subject_name)===norm(sub));if(!subject)throw new Error('The selected subject is missing from the subjects table.');
+   const body=$id('bulkMarksRows');body.innerHTML='<tr><td colspan="5">Loading…</td></tr>';
+   const ids=learners.map(l=>Number(l.dbId??l.id));
+   const {data,error}=await supabaseClient.from('exam_marks').select('id,learner_id,cat_marks,examination_marks,marks,status,submitted_by').eq('subject_id',subject.id).eq('term',term).eq('academic_year',year).in('learner_id',ids);
+   if(error)throw error;
+   const byLearner=new Map((data||[]).map(m=>[String(m.learner_id),m]));
+   body.innerHTML=learners.map(l=>{const m=byLearner.get(String(l.dbId??l.id))||{};const locked=activeRole==='teacher'&&(m.status==='pending'||m.status==='approved'||(m.submitted_by&&String(m.submitted_by)!==String(currentProfile?.id)));return `<tr data-learner="${esc(l.dbId??l.id)}" data-mark="${esc(m.id||'')}"><td>${esc(l.name)}</td><td>${esc(l.admission||'')}</td><td><input class="bulk-cat" type="number" min="0" max="100" step="0.1" value="${m.cat_marks??''}" ${locked?'disabled':''}></td><td><input class="bulk-exam" type="number" min="0" max="100" step="0.1" value="${m.examination_marks??''}" ${locked?'disabled':''}></td><td>${esc(m.status||'Not entered')}${locked?' (locked)':''}</td></tr>`;}).join('');
+   setStatus('bulkMarksStatus',`${learners.length} learner(s) loaded. Enter both marks for each learner you want to submit.`);
+  }catch(e){setStatus('bulkMarksStatus','Could not load class marks: '+(e.message||String(e)));}
+ };
+ window.saveClassBulkMarks=async function(){
+  if(!['admin','teacher'].includes(activeRole))return alert('Only administrators and teachers can submit marks.');
+  const cls=$id('bulkMarksClass').value,sub=$id('bulkMarksSubject').value,term=$id('bulkMarksTerm').value,year=$id('bulkMarksYear').value.trim();
+  if(!cls||!sub||!year)return alert('Select class, subject and academic year.');
+  if(activeRole==='teacher'&&!wellarsTeacherAssignments().some(a=>String(a.className)===cls&&norm(a.subject)===norm(sub)))return alert('This subject is not assigned to you for the selected class.');
+  const config=subjectFor(cls,sub);if(!config)return alert('The subject has no report-card maximum configured for this class.');
+  const subject=remoteSubjects.find(x=>norm(x.subject_name)===norm(sub));if(!subject)return alert('The selected subject is not registered in the school subject list.');
+  const rows=[...$id('bulkMarksRows').querySelectorAll('tr[data-learner]')];if(!rows.length)return alert('Load the learners first.');
+  const ready=rows.filter(r=>!r.querySelector('.bulk-cat').disabled&&(r.querySelector('.bulk-cat').value.trim()!==''||r.querySelector('.bulk-exam').value.trim()!==''));
+  if(!ready.length)return alert('Enter marks for at least one learner.');
+  if(!confirm(`Submit marks for ${ready.length} learner(s) in ${cls}, ${sub}, ${term}, ${year}?`))return;
+  let saved=0,failed=[];
+  for(const r of ready){try{
+   const cat=Number(r.querySelector('.bulk-cat').value),exam=Number(r.querySelector('.bulk-exam').value);if(!r.querySelector('.bulk-cat').value.trim()||!r.querySelector('.bulk-exam').value.trim()||!Number.isFinite(cat)||!Number.isFinite(exam)||cat<0||cat>100||exam<0||exam>100)throw new Error('Both marks must be between 0 and 100.');
+   const learnerId=Number(r.dataset.learner);const {data:existing,error:qerr}=await supabaseClient.from('exam_marks').select('id,status,submitted_by').eq('learner_id',learnerId).eq('subject_id',subject.id).eq('term',term).eq('academic_year',year).maybeSingle();if(qerr)throw qerr;
+   if(activeRole==='teacher'&&existing?.status==='approved')throw new Error('Already approved; ask administrator to reopen.');
+   if(activeRole==='teacher'&&existing?.status==='pending')throw new Error('Already pending review.');
+   if(activeRole==='teacher'&&existing?.submitted_by&&String(existing.submitted_by)!==String(currentProfile.id))throw new Error('Submitted by another teacher.');
+   const half=Number(config[1]),total=(cat*half/100)+(exam*half/100);const payload={learner_id:learnerId,subject_id:subject.id,term,academic_year:year,cat_marks:cat,examination_marks:exam,marks:total,submitted_by:currentProfile?.id||null,submitted_at:new Date().toISOString()};
+   if(activeRole==='admin'){if(existing){const u=await supabaseClient.from('exam_marks').update({...payload,status:'approved'}).eq('id',existing.id);if(u.error)throw u.error;}else{const i=await supabaseClient.from('exam_marks').insert({...payload,status:'approved'});if(i.error)throw i.error;}}
+   else if(existing){const u=await supabaseClient.from('exam_marks').update({...payload,status:'pending'}).eq('id',existing.id);if(u.error)throw u.error;}
+   else{const i=await supabaseClient.from('exam_marks').insert({...payload,status:'draft'}).select('id').single();if(i.error)throw i.error;const u=await supabaseClient.from('exam_marks').update({status:'pending',submitted_at:payload.submitted_at}).eq('id',i.data.id);if(u.error)throw u.error;}
+   saved++;
+  }catch(e){failed.push(`${r.cells[0].textContent}: ${e.message||String(e)}`);}}
+  await refreshRemote();setStatus('bulkMarksStatus',`${saved} learner record(s) saved. ${failed.length?failed.length+' failed: '+failed.join(' | '):'All selected learner marks were submitted successfully.'}`);
+  if(saved)await loadClassBulkMarks();
+ };
+ window.loadAdminMarksForDeletion=async function(){
+  if(activeRole!=='admin')return alert('Only the administrator can manage saved examination marks.');
+  const cls=$id('deleteMarksClass').value,term=$id('deleteMarksTerm').value,year=$id('deleteMarksYear').value.trim();if(!cls||!year)return alert('Select class and academic year.');
+  const learners=db.learners.filter(l=>String(l.className)===cls);const ids=learners.map(l=>Number(l.dbId??l.id));if(!ids.length){$id('deleteMarksRows').innerHTML='<tr><td colspan="8">No learners in this class.</td></tr>';return;}
+  setStatus('deleteMarksStatus','Loading saved examination marks…');
+  try{const {data,error}=await supabaseClient.from('exam_marks').select('id,learner_id,subject_id,term,academic_year,cat_marks,examination_marks,marks,status').eq('term',term).eq('academic_year',year).in('learner_id',ids).order('id');if(error)throw error;
+   const body=$id('deleteMarksRows');body.innerHTML=(data||[]).map(m=>{const l=learners.find(x=>String(x.dbId??x.id)===String(m.learner_id));const sub=remoteSubjects.find(x=>String(x.id)===String(m.subject_id));return `<tr><td><input class="delete-mark-check" type="checkbox" value="${Number(m.id)}" aria-label="Select mark ${Number(m.id)}"></td><td>${esc(l?.name||('Learner #'+m.learner_id))}</td><td>${esc(sub?.subject_name||('Subject #'+m.subject_id))}</td><td>${esc(m.term)}</td><td>${esc(m.cat_marks??'—')}</td><td>${esc(m.examination_marks??'—')}</td><td>${esc(m.marks??'—')}</td><td>${esc(m.status||'—')}</td></tr>`;}).join('')||'<tr><td colspan="8">No saved marks found for this selection.</td></tr>';
+   setStatus('deleteMarksStatus',`${(data||[]).length} examination mark record(s) found. Select only the records you intend to delete.`);
+  }catch(e){setStatus('deleteMarksStatus','Could not load marks: '+(e.message||String(e)));}
+ };
+ window.deleteSelectedExamMarks=async function(){
+  if(activeRole!=='admin')return alert('Only the administrator can delete examination marks.');
+  const ids=[...document.querySelectorAll('#deleteMarksRows .delete-mark-check:checked')].map(x=>Number(x.value)).filter(Number.isFinite);if(!ids.length)return alert('Select at least one examination mark record.');
+  if(!confirm(`PERMANENT DELETION: Delete ${ids.length} selected examination mark record(s)? This cannot be undone. Learner and subject records will not be deleted.`))return;
+  let deleted=0,errors=[];const audit=[];for(const id of ids){try{const row=[...document.querySelectorAll('#deleteMarksRows tr')].find(tr=>tr.querySelector('.delete-mark-check')?.value===String(id));const details=row?[...row.cells].slice(1).map(c=>c.textContent.trim()):[];const {data,error}=await supabaseClient.from('exam_marks').delete().eq('id',id).select('id');if(error)throw error;if(!data?.length)throw new Error('No row deleted; database permission may block this action.');deleted++;audit.push({id,deleted_at:new Date().toISOString(),administrator:currentAuthUser?.email||currentProfile?.id||'administrator',details});}catch(e){errors.push(`#${id}: ${e.message||String(e)}`);}}
+  if(audit.length){try{const prior=JSON.parse(localStorage.getItem('wellarsMarkDeletionAudit')||'[]');localStorage.setItem('wellarsMarkDeletionAudit',JSON.stringify([...audit,...prior].slice(0,100)));renderMarkDeletionAudit();}catch(e){}}
+  await refreshRemote();await loadAdminMarksForDeletion();setStatus('deleteMarksStatus',`${deleted} mark record(s) deleted. ${errors.length?'Not deleted: '+errors.join(' | '):'All selected records were deleted.'} If permission is denied, no RLS policy has been changed.`);
+ };
+ document.addEventListener('DOMContentLoaded',()=>{});
+ const oldApply=window.applyRole;
+ if(typeof oldApply==='function')window.applyRole=function(profile){oldApply(profile);setTimeout(refreshClassControls,0);};
+ const oldRefresh=window.refreshAll;
+ if(typeof oldRefresh==='function')window.refreshAll=function(){oldRefresh();setTimeout(refreshClassControls,0);};
+ document.addEventListener('change',e=>{if(e.target?.id==='reportClassFilter'){filterReportLearners(e.target.value,'');$id('reportPreview').innerHTML='<div class="empty">Select a learner to generate their report card.</div>';}if(e.target?.id==='bulkMarksClass')refreshBulkSubjects();});
+ setTimeout(refreshClassControls,0);
+})();
+</script>
+</body></html>
