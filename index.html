@@ -155,6 +155,8 @@ footer{text-align:center;color:#94a3b8;font-size:11px;padding:22px}
 <main>
 <section class="page active" id="page-dashboard">
 <div class="page-head"><div><h2>Dashboard</h2><p class="sub">A quick overview of school activities and records.</p></div><span class="tag green">Supabase sign-in · online records</span></div>
+<div class="panel" id="teacherIdentityPanel" style="display:none;margin-bottom:18px;border-left:4px solid #b58a3a"><div class="page-head" style="margin-bottom:10px"><div><h3 style="margin:0">Your teacher account</h3><p class="sub" style="margin:4px 0 0">Check these details to confirm you are signed in to the correct account.</p></div><span class="tag green">SIGNED IN</span></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px"><div><div class="metric-label">FULL NAME</div><strong id="teacherAccountName">—</strong></div><div><div class="metric-label">USER ID</div><code id="teacherAccountUserId" style="overflow-wrap:anywhere;user-select:all">—</code></div><div><div class="metric-label">EMAIL ADDRESS</div><strong id="teacherAccountEmail" style="overflow-wrap:anywhere">—</strong></div><div><div class="metric-label">ACCOUNT ROLE</div><strong>Teacher</strong></div></div></div>
+<div class="panel" id="adminIdentityPanel" style="display:none;margin-bottom:18px;border-left:4px solid #b58a3a"><div class="page-head" style="margin-bottom:10px"><div><h3 style="margin:0">Your administrator account</h3><p class="sub" style="margin:4px 0 0">Check these details to confirm you are signed in to the correct administrator account.</p></div><span class="tag green">SIGNED IN</span></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px"><div><div class="metric-label">FULL NAME</div><strong id="adminAccountName">—</strong></div><div><div class="metric-label">USER ID</div><code id="adminAccountUserId" style="overflow-wrap:anywhere;user-select:all">—</code></div><div><div class="metric-label">EMAIL ADDRESS</div><strong id="adminAccountEmail" style="overflow-wrap:anywhere">—</strong></div><div><div class="metric-label">ACCOUNT ROLE</div><strong>Administrator</strong></div></div></div>
 <div class="cards">
 <div class="card"><div class="metric-label">REGISTERED LEARNERS</div><div class="metric" id="dashLearners">0</div><div class="metric-note">Across all classes</div></div>
 <div class="card"><div class="metric-label">TEACHERS</div><div class="metric" id="dashTeachers">0</div><div class="metric-note">Registered staff</div></div>
@@ -641,6 +643,7 @@ function initRemoteUI(){const notice=document.querySelector('#page-settings .not
 // Supabase Authentication: demo credentials are no longer accepted.
 let activeRole = null;
 let currentProfile = null;
+let currentAuthUser = null;
 let teacherInviteClient = null;
 let invitedTeacherEmail = '';
 function applyRole(profile){
@@ -649,6 +652,23 @@ function applyRole(profile){
   activeRole = role;
   $("loginScreen").style.display = "none";
   $("accountLabel").textContent = role === "admin" ? "ADMINISTRATOR WORKSPACE" : "TEACHER WORKSPACE";
+  const teacherIdentityPanel=$("teacherIdentityPanel");
+  const adminIdentityPanel=$("adminIdentityPanel");
+  const isTeacher=role==="teacher", isAdmin=role==="admin";
+  if(teacherIdentityPanel) teacherIdentityPanel.style.display=isTeacher?"block":"none";
+  if(adminIdentityPanel) adminIdentityPanel.style.display=isAdmin?"block":"none";
+  const signedInUserId=currentAuthUser?.id||profile.id||"Unavailable";
+  const signedInEmail=currentAuthUser?.email||"Email not available";
+  if(isTeacher){
+    $("teacherAccountName").textContent=profile.full_name||"Name not available";
+    $("teacherAccountUserId").textContent=signedInUserId;
+    $("teacherAccountEmail").textContent=signedInEmail;
+  }
+  if(isAdmin){
+    $("adminAccountName").textContent=profile.full_name||"Name not available";
+    $("adminAccountUserId").textContent=signedInUserId;
+    $("adminAccountEmail").textContent=signedInEmail;
+  }
   document.querySelectorAll('nav button[data-page]').forEach(b=>{
     const page=b.dataset.page;
     const allowed = role==="admin" ||
@@ -801,7 +821,7 @@ $("loginForm").addEventListener("submit",async e=>{
     $("loginError").textContent="";
     // Set the authenticated profile before loading tables so teacher queries
     // can be scoped to this account from the first request.
-    currentProfile=profile; activeRole=profile.role;
+    currentProfile=profile; currentAuthUser=data.user; activeRole=profile.role;
     await loadSupabaseData(); initRemoteUI(); applyRole(profile);
   }catch(err){
     if(signedIn) await supabaseClient.auth.signOut({scope:"local"}).catch(()=>{});
@@ -810,8 +830,10 @@ $("loginForm").addEventListener("submit",async e=>{
 });
 $("logoutBtn").addEventListener("click",async()=>{
   await supabaseClient.auth.signOut();
-  activeRole=null; currentProfile=null;
+  activeRole=null; currentProfile=null; currentAuthUser=null;
   $("loginPassword").value="";
+  if($("teacherIdentityPanel")) $("teacherIdentityPanel").style.display="none";
+  if($("adminIdentityPanel")) $("adminIdentityPanel").style.display="none";
   $("loginIntro").textContent="Sign in to the school management workspace.";
   $("loginScreen").style.display="flex";
   document.querySelectorAll('nav button[data-page]').forEach(b=>b.style.display="");
@@ -844,7 +866,7 @@ $("logoutBtn").addEventListener("click",async()=>{
     }
     const {data:{session},error}=await supabaseClient.auth.getSession();
     if(error) throw error;
-    if(session){const profile=await loadUserProfile(session.user);currentProfile=profile;activeRole=profile.role;await loadSupabaseData();initRemoteUI();applyRole(profile);}
+    if(session){const profile=await loadUserProfile(session.user);currentProfile=profile;currentAuthUser=session.user;activeRole=profile.role;await loadSupabaseData();initRemoteUI();applyRole(profile);}
   }catch(error){
     if(isTeacherInviteCallback){
       await finishTeacherPasswordSetup(error.message||'Could not open the teacher invitation. Contact your school administrator.');
