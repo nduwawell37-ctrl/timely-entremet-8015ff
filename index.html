@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WELLARS WEBSITE | Marks & Report Cards Test</title>
+<title>WELLARS WEBSITE | School Management System</title>
  
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -96,6 +96,45 @@ footer{text-align:center;color:#94a3b8;font-size:11px;padding:22px}
 .wevisa-card input[type=text]{border:0;border-bottom:1px solid #333;border-radius:0;padding:1px 2px;font-size:8px;width:100%;background:transparent}
 .wevisa-card textarea{border:0;border-bottom:1px solid #333;border-radius:0;min-height:25px;padding:2px;font-size:8px;width:100%;background:transparent}
 @media print{body{background:#fff}.wevisa-card{max-width:none;width:100%;margin:0;border:0;padding:0;font-size:7.5px}.wevisa-card table{font-size:6.5px}.wevisa-card th{font-size:6px}.wevisa-card th,.wevisa-card td{padding:2px 1px}#reportPreview{padding:0!important;margin:0!important}.wevisa-card input,.wevisa-card textarea{color:#111}}
+</style>
+
+
+
+
+<style id="wevisa-responsive-redesign-v2">
+/* WELLARS WEBSITE visual redesign v2 — CSS only; preserves application logic and data */
+:root{--navy:#102744;--blue:#1d66a5;--blue2:#e8f1fa;--gold:#d9a62e;--bg:#f2f5f9;--ink:#18283b;--muted:#718096;--line:#dce4ed;--green:#16804a;--red:#b42318}
+html,body{min-height:100%;background:var(--bg)}
+body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);letter-spacing:.05px}
+header{min-height:82px;padding:14px 28px;background:linear-gradient(115deg,#0c2038 0%,#14395f 58%,#1d66a5 100%);box-shadow:0 5px 22px rgba(9,29,52,.18);border-bottom:3px solid var(--gold)}
+.brand{gap:14px}.logo{width:52px;height:52px;flex:0 0 52px;border-radius:14px;padding:3px;box-shadow:0 3px 10px #06182d55}.brand h1{font-size:22px;font-weight:800;letter-spacing:1.1px}.brand small{font-size:11px;letter-spacing:.5px;color:#d9e7f5}.header-right{font-size:12px;line-height:1.6;color:#f0f5fb}
+.layout{grid-template-columns:258px minmax(0,1fr);min-height:calc(100vh - 82px);align-items:stretch}
+aside{position:sticky;top:0;align-self:start;height:calc(100vh - 0px);overflow-y:auto;background:#102744;color:#e8f0f8;border:0;padding:22px 14px;box-shadow:5px 0 20px rgba(10,32,56,.10)}
+.nav-label{color:#91a9c2;font-size:10px;letter-spacing:1.7px;padding:8px 12px 13px}
+nav{display:flex;flex-direction:column;gap:5px}
+nav button{display:flex;align-items:center;gap:11px;width:100%;min-height:45px;margin:0;padding:11px 13px;border:1px solid transparent;border-radius:10px;background:transparent;color:#d5e1ee;text-align:left;font-size:12px;font-weight:650;transition:background .18s,border-color .18s,color .18s}
+nav button:hover{background:#1b3c60;color:#fff}nav button.active{background:#e8f1fa;color:#12395f;border-color:#fff;font-weight:800;box-shadow:inset 4px 0 0 var(--gold)}
+main{width:100%;max-width:1600px;padding:30px clamp(18px,3vw,42px);margin:0 auto}
+.page-head{align-items:center;margin-bottom:22px;padding-bottom:15px;border-bottom:1px solid #dfe6ee}
+h2{font-size:25px;letter-spacing:-.45px;color:#122d4c;font-weight:800}.sub{font-size:13px;color:#718096;line-height:1.5}
+.cards{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:20px 0 22px}
+.card{position:relative;overflow:hidden;min-height:128px;padding:19px 18px 17px;border:1px solid #e0e7ef;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(20,48,78,.055)}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#1d66a5,#d9a62e)}
+.metric-label{font-size:10px;letter-spacing:.9px;color:#6d7f93;font-weight:800}.metric{font-size:32px;line-height:1.15;margin:12px 0 6px;color:#12385e;font-weight:850;letter-spacing:-1px}.metric-note{font-size:11px;color:#8795a5}
+.panel{padding:20px;margin-bottom:18px;border:1px solid #e0e7ef;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(20,48,78,.045)}.panel h3{font-size:16px;color:#173b60;font-weight:800;margin-bottom:14px}
+.grid{gap:15px}label{color:#40566e;font-size:12px;font-weight:750}
+input,select,textarea{min-height:43px;padding:11px 12px;border:1px solid #ccd7e3;border-radius:9px;background:#fff;color:#1b2c40;font-size:13px}input:focus,select:focus,textarea:focus{outline:3px solid rgba(29,102,165,.13);border-color:#4384ba}
+button{min-height:41px;padding:10px 15px;border-radius:9px;background:#1d66a5;font-size:12px;font-weight:750;box-shadow:0 2px 5px rgba(17,62,101,.10)}button:hover{filter:brightness(1.06)}button.secondary{background:#e9eff5;color:#25425f;box-shadow:none}button.gold{background:#d9a62e;color:#1c2b3a}button.danger{background:#fff0ef;color:#b42318;box-shadow:none}
+.table-wrap{border:1px solid #e2e8ef;border-radius:10px;overflow:auto}table{min-width:650px;border-collapse:separate;border-spacing:0}th{background:#edf3f8;color:#3c536c;padding:11px 10px;font-size:10px;letter-spacing:.7px}td{padding:10px;border-bottom:1px solid #edf1f5}tr:last-child td{border-bottom:0}
+.tag{padding:5px 9px;font-size:10px;letter-spacing:.2px}.notice{border-radius:10px;padding:13px 15px}
+.login-screen{background:radial-gradient(circle at 18% 15%,#285b86 0,#173d63 34%,#0b2038 100%)}.login-card{border:1px solid rgba(255,255,255,.5);border-radius:22px;padding:32px;width:min(460px,100%);box-shadow:0 28px 85px rgba(0,0,0,.32)}.login-mark{width:76px;height:76px;border-radius:18px;margin-bottom:18px}.login-heading h2{font-size:23px}.login-card .school{font-size:14px;letter-spacing:.35px}
+footer{color:#8795a5;padding:25px}
+@media(max-width:1050px){.layout{grid-template-columns:220px minmax(0,1fr)}aside{padding:18px 10px}main{padding:22px 18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.layout{display:block;min-height:0}aside{position:sticky;top:0;z-index:30;height:auto;max-height:none;padding:9px 10px;border-bottom:3px solid var(--gold);box-shadow:0 5px 16px rgba(10,32,56,.15)}.nav-label{display:none}nav{display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 6px;scrollbar-width:thin}nav button{width:auto;flex:0 0 auto;min-height:40px;padding:9px 12px;background:#1b3c60;color:#e7eff7;white-space:nowrap}nav button.active{background:#fff;color:#12395f;box-shadow:inset 0 -3px 0 var(--gold)}main{padding:20px 16px}}
+@media(max-width:600px){header{min-height:68px;padding:10px 13px}.logo{width:42px;height:42px;flex-basis:42px}.brand{gap:10px}.brand h1{font-size:16px;letter-spacing:.5px}.brand small{font-size:9px}.header-right{display:none}main{padding:15px 11px}.page-head{align-items:flex-start;padding-bottom:12px;margin-bottom:16px}h2{font-size:21px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 17px}.card{min-height:112px;padding:15px 12px 13px;border-radius:12px}.metric{font-size:25px;margin:10px 0 5px}.metric-label{font-size:9px;letter-spacing:.55px}.metric-note{font-size:10px}.panel{padding:14px 12px;border-radius:12px;margin-bottom:13px}.panel h3{font-size:15px}.grid{grid-template-columns:1fr;gap:10px}.toolbar{align-items:stretch}.toolbar>div{min-width:min(100%,130px)}.actions button{flex:1 1 auto}button{min-height:42px}.table-wrap{max-width:100%}.login-card{padding:24px 17px;border-radius:18px}}
+@media(max-width:360px){.cards{grid-template-columns:1fr}.brand h1{font-size:14px}nav button{font-size:11px;padding:8px 10px}}
+@media print{header,aside,.no-print,footer{display:none!important}.layout{display:block}main{padding:0}.page{display:none!important}#page-reports{display:block!important}.panel{box-shadow:none;border:0}}
+
 </style>
 </head>
 <body>
