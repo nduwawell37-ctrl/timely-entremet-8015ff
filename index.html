@@ -708,7 +708,19 @@ footer{color:#8795a5;padding:25px}
 <div class="panel"><h3>Submission review</h3><div class="grid"><div><label for="monthlyReviewStatus">Filter by status</label><select id="monthlyReviewStatus"><option value="pending">Pending review</option><option value="returned">Returned</option><option value="approved">Approved</option><option value="draft">Draft</option><option value="all">All submissions</option></select></div><div><label for="monthlyReviewClass">Class</label><select id="monthlyReviewClass"><option value="">All classes</option></select></div></div><div class="actions"><button type="button" onclick="loadMonthlyResults()">Refresh monthly results</button></div><p id="monthlyReviewMessage" class="notice">Monthly test submissions will appear here.</p><div class="table-wrap"><table><thead><tr><th>Class</th><th>Subject</th><th>Month</th><th>Teacher</th><th>Learners</th><th>Status</th><th>Action</th></tr></thead><tbody id="monthlyReviewRows"><tr><td colspan="7" class="empty">Tap refresh to load monthly tests.</td></tr></tbody></table></div><div id="monthlyAdminDetail" class="panel" style="margin-top:16px;display:none"></div></div>
 </section>
 <section class="page" id="page-subjectAccess"><div class="page-head"><div><h2>Subject Access</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>Subject Access</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
-<section class="page" id="page-rankedResults"><div class="page-head"><div><h2>Ranked Results</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>Ranked Results</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
+<section class="page" id="page-rankedResults">
+<div class="page-head"><div><h2>Ranked Results</h2><p class="sub">Class ranking based on administrator-approved examination marks.</p></div></div>
+<div class="panel no-print"><h3>Choose ranking period</h3><div class="grid">
+<div><label for="rankMode">Ranking type</label><select id="rankMode" onchange="updateRankSubjectOptions()"><option value="overall">Overall class ranking</option><option value="subject">Subject ranking</option></select></div>
+<div><label for="rankClass">Class</label><select id="rankClass" onchange="updateRankSubjectOptions()"><option value="">Select class</option></select></div>
+<div id="rankSubjectWrap" style="display:none"><label for="rankSubject">Subject</label><select id="rankSubject"><option value="">Select subject</option></select></div>
+<div><label for="rankTerm">Term</label><select id="rankTerm"><option>1st Term</option><option>2nd Term</option><option>3rd Term</option></select></div>
+<div><label for="rankYear">Academic year</label><input id="rankYear" value="2026-2027" placeholder="e.g. 2026-2027"></div>
+</div><div class="actions"><button type="button" onclick="loadRankedResults()">View ranked results</button><button type="button" class="secondary" onclick="window.print()">Print results</button></div>
+<p class="small" id="rankStatus" role="status">Select a class, term and academic year, then view the results.</p></div>
+<div class="panel"><div class="page-head"><div><h3 id="rankHeading">Class ranking</h3><p class="small" id="rankSummary">Only approved marks are included. Learners missing one or more required subject marks are not assigned a position.</p></div></div>
+<div class="table-wrap"><table id="rankResultsTable"><thead><tr><th>Position</th><th>Learner</th><th>Admission no.</th><th>Class</th><th>Total</th><th>Average</th><th>Result status</th></tr></thead><tbody id="rankRows"><tr><td colspan="7" class="empty">Choose the ranking period and tap View ranked results.</td></tr></tbody></table></div>
+</div></section>
 <section class="page" id="page-studentProgress"><div class="page-head"><div><h2>Student Progress</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>Student Progress</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
 <section class="page" id="page-reportArchive"><div class="page-head"><div><h2>Report Archive</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>Report Archive</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
 <section class="page" id="page-booksPapers"><div class="page-head"><div><h2>Books & Past Papers</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>Books & Past Papers</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
@@ -751,7 +763,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function formData(form){return Object.fromEntries(new FormData(form).entries())}
 function emptyRow(cols,msg){return `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`}
-function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));const mtw=$("monthlyTeacherWorkspace"),mai=$("monthlyAdminInfo");if(mtw){mtw.hidden=activeRole!=="teacher";mtw.style.setProperty("display",activeRole==="teacher"?"block":"none","important");}if(mai){mai.hidden=activeRole!=="admin";mai.style.setProperty("display",activeRole==="admin"?"block":"none","important");}if(name==="classAttendance")renderClassAttendance();if(name==="teacherAttendance")renderTeacherAttendance();if(name==="reports"){renderReportLearners();if(activeRole==="admin")loadPendingMarks();}if(name==="progress")renderProgress();if(name==="monthlyTests"){if(activeRole==="teacher")initMonthlyTestScreen();}if(name==="monthlyResults"){if(activeRole==="admin")initMonthlyResultsScreen();}}
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));const mtw=$("monthlyTeacherWorkspace"),mai=$("monthlyAdminInfo");if(mtw){mtw.hidden=activeRole!=="teacher";mtw.style.setProperty("display",activeRole==="teacher"?"block":"none","important");}if(mai){mai.hidden=activeRole!=="admin";mai.style.setProperty("display",activeRole==="admin"?"block":"none","important");}if(name==="classAttendance")renderClassAttendance();if(name==="teacherAttendance")renderTeacherAttendance();if(name==="reports"){renderReportLearners();if(activeRole==="admin")loadPendingMarks();}if(name==="progress")renderProgress();if(name==="monthlyTests"){if(activeRole==="teacher")initMonthlyTestScreen();}if(name==="monthlyResults"){if(activeRole==="admin")initMonthlyResultsScreen();}if(name==="rankedResults")initRankedResultsScreen();}
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page)});
 $("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"short",day:"numeric"});
 $("teacherDate").value=today();$("classDate").value=today();
@@ -2011,6 +2023,60 @@ async function buildReportCard(){
   $("reportPreview").innerHTML=html;
 }
 
+// Ranked Results: calls the secured database function; this test copy does not write school records.
+function initRankedResultsScreen(){
+  const cls=$('rankClass'); if(!cls)return;
+  const keep=cls.value;
+  const allowed=activeRole==='teacher'?new Set(wellarsTeacherClasses()):null;
+  // Administrators can select every supported class, including currently empty classes.
+  const visibleClasses=activeRole==='admin'?['P1','P2','P3','P4','P5','P6']:[...allowed];
+  cls.innerHTML='<option value="">Select class</option>'+visibleClasses.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if([...cls.options].some(o=>o.value===keep))cls.value=keep;
+  else if(visibleClasses.length)cls.value=visibleClasses[0];
+  if(!$('rankYear').value)$('rankYear').value=$('schoolYear')?.value||'2026-2027';
+  updateRankSubjectOptions();
+}
+function updateRankSubjectOptions(){
+  const mode=$('rankMode')?.value||'overall', cls=$('rankClass')?.value||'', wrap=$('rankSubjectWrap'), select=$('rankSubject');
+  if(!wrap||!select)return;
+  wrap.style.display=mode==='subject'?'block':'none';
+  const allowedIds=activeRole==='teacher'?new Set(wellarsTeacherAssignments().filter(a=>String(a.className)===String(cls)).map(a=>String(a.subjectId))):null;
+  const subjects=remoteSubjects.filter(s=>!allowedIds||allowedIds.has(String(s.id))).slice().sort((a,b)=>String(a.subject_name||'').localeCompare(String(b.subject_name||'')));
+  const keep=select.value;
+  select.innerHTML='<option value="">Select subject</option>'+subjects.map(s=>`<option value="${esc(s.id)}">${esc(s.subject_name)}</option>`).join('');
+  if(subjects.some(s=>String(s.id)===keep))select.value=keep;
+}
+async function loadRankedResults(){
+ const status=$('rankStatus'),body=$('rankRows'),mode=$('rankMode').value,cls=$('rankClass').value,term=$('rankTerm').value,year=$('rankYear').value.trim(),subjectId=mode==='subject'?Number($('rankSubject').value):null;
+ if(!cls||!year){status.textContent='Please select a class and enter the academic year.';return;}
+ if(mode==='subject'&&!subjectId){status.textContent='Please select a subject.';return;}
+ if(!supabaseReady||!supabaseClient){status.textContent='The online school database is not connected. Please sign in again and retry.';return;}
+ status.textContent='Loading secured ranked results…';body.innerHTML=emptyRow(7,'Loading ranked results…');
+ try{
+  const args={p_mode:mode,p_class_name:cls,p_term:term,p_academic_year:year,p_subject_id:subjectId};
+  const {data,error}=await supabaseClient.rpc('wevisa_get_ranked_results_v1',args);
+  if(error)throw error;
+  const rows=data||[];
+  const subjectMode=mode==='subject';
+  body.innerHTML=rows.length?rows.map(r=>{
+    const pos=r.rank_position==null?'—':`${r.rank_position} out of ${r.ranked_count}`;
+    const total=r.total==null?'—':`${Number(r.total).toFixed(2)} / ${Number(r.maximum_total).toFixed(0)}`;
+    const average=r.percentage==null?'—':`${Number(r.percentage).toFixed(2)}%`;
+    const resultStatus=r.result_status==='complete'?'Complete approved marks':'Incomplete approved marks';
+    return `<tr><td>${esc(pos)}</td><td>${esc(r.learner_name||'')}</td><td>${esc(r.admission_number||'—')}</td><td>${esc(r.class_name||cls)}</td><td class="numeric">${esc(total)}</td><td class="numeric">${esc(average)}</td><td>${esc(resultStatus)}</td></tr>`;
+  }).join(''):emptyRow(7,'No ranked results are available for this selection.');
+  const rankedCount=rows.length?Number(rows[0].ranked_count||0):0;
+  $('rankHeading').textContent=subjectMode?`${cls} — ${rows[0]?.subject_name||remoteSubjects.find(s=>String(s.id)===String(subjectId))?.subject_name||'Subject'} ranking`:`${cls} — overall class ranking`;
+  $('rankSummary').textContent=subjectMode?'Only learners with a valid latest approved mark in this subject are ranked. Tied learners share the same position.':`Only learners with approved marks for all 11 required subjects receive an overall position. Incomplete learners remain visible without a position. Maximum total: 600. Tied learners share the same position.`;
+  status.textContent=`Ranking loaded for ${cls}, ${term}, ${year}. ${rankedCount} learner(s) ranked; ${rows.length} learner(s) returned.`;
+ }catch(err){
+  console.error('Ranked Results RPC failed',err);
+  body.innerHTML=emptyRow(7,'Could not load ranked results.');
+  status.textContent=(err?.message||String(err))+' — the secured database function rejected or could not complete this request.';
+ }
+}
+
+
 </script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -2770,3 +2836,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </script>
 
 </body></html>
+
+<style id="ranked-results-print-style">
+@media print{body:has(#page-rankedResults.active) *{visibility:hidden!important}body:has(#page-rankedResults.active) #page-rankedResults,body:has(#page-rankedResults.active) #page-rankedResults *{visibility:visible!important}body:has(#page-rankedResults.active) #page-rankedResults{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important}body:has(#page-rankedResults.active) #page-rankedResults .no-print{display:none!important}body:has(#page-rankedResults.active) #rankResultsTable{width:100%!important;border-collapse:collapse!important}body:has(#page-rankedResults.active) #rankResultsTable th,body:has(#page-rankedResults.active) #rankResultsTable td{border:1px solid #999!important;padding:6px!important;color:#000!important}}
+</style>
