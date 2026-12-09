@@ -545,7 +545,7 @@ footer{color:#8795a5;padding:25px}
 <button data-page="assignments"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><path d="M8 5v14"/></svg></span><span class="nav-text">My assigned courses</span></button>
 <button data-page="learners"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M17 8h4M19 6v4"/></svg></span><span class="nav-text">Learner register</span></button>
 <button data-page="classAttendance"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span><span class="nav-text">Class attendance</span></button>
-<button data-page="progress"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span><span class="nav-text">School progress</span></button>
+<button data-page="progress"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span><span class="nav-text" id="progressNavLabel">School progress</span></button>
 <button data-page="assistance"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H8l-4 3z"/><path d="M8 9h8M8 13h5"/></svg></span><span class="nav-text">Assistance requests</span></button>
 <button data-page="reminders"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span class="nav-text">Reminders</span></button>
 <button data-page="monthlyTests"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7 3v4M17 3v4M3.5 10h17M8 14h2M14 14h2M8 17h2"/></svg></span><span class="nav-text">Monthly Tests</span></button>
@@ -640,11 +640,16 @@ footer{color:#8795a5;padding:25px}
 </section>
 
 <section class="page" id="page-progress">
-<div class="page-head"><div><h2>School progress</h2><p class="sub">Monitor enrolment, attendance and administrative activity.</p></div></div>
-<div class="cards"><div class="card"><div class="metric-label">LEARNERS</div><div class="metric" id="progLearners">0</div></div><div class="card"><div class="metric-label">CLASSES WITH LEARNERS</div><div class="metric" id="progClasses">0</div></div><div class="card"><div class="metric-label">SAVED CLASS REGISTERS</div><div class="metric" id="progRegisters">0</div></div><div class="card"><div class="metric-label">ASSISTANCE RESOLVED</div><div class="metric" id="progResolved">0</div></div></div>
-<div class="panel"><h3>Progress by class</h3><div class="table-wrap"><table><thead><tr><th>Class</th><th>Enrolment</th><th>Today's present</th><th>Today's absent</th><th>Attendance rate</th></tr></thead><tbody id="progressRows"></tbody></table></div></div>
-<div class="panel"><h3>Teacher attendance summary</h3><div id="teacherProgress" class="small">No attendance data recorded.</div></div>
-<p class="notice">Progress indicators are calculated from information entered into this website. Academic performance averages and promotion decisions are not yet calculated from subject marks in this version.</p>
+<div class="page-head"><div><h2 id="progressPageTitle">School progress</h2><p class="sub" id="progressPageSubtitle">Monitor whole-school academic performance, attendance and learner progress.</p></div></div>
+<div class="panel"><div class="toolbar"><div><label>Class</label><select id="progressClassFilter"><option value="">All authorised classes</option></select></div><div><label>Term</label><select id="progressTermFilter"><option value="1st Term">1st Term</option><option value="2nd Term">2nd Term</option><option value="3rd Term">3rd Term</option></select></div><div><label>Academic year</label><input id="progressYearFilter" value="2026-2027"></div><div class="actions"><button type="button" class="secondary" onclick="renderProgress()">Update progress</button></div></div><p class="small">Pass mark: 50%. Academic calculations use administrator-approved examination marks only. Returned, pending and draft marks are excluded.</p></div>
+<div class="cards"><div class="card"><div class="metric-label">LEARNERS</div><div class="metric" id="progLearners">0</div><div class="metric-note">In selected class scope</div></div><div class="card"><div class="metric-label">CLASS AVERAGE</div><div class="metric" id="progAverage">—</div><div class="metric-note">Approved marks only</div></div><div class="card"><div class="metric-label">PASS RATE</div><div class="metric" id="progPassRate">—</div><div class="metric-note">50% or above</div></div><div class="card"><div class="metric-label">SAVED CLASS REGISTERS</div><div class="metric" id="progRegisters">0</div><div class="metric-note">Recorded registers</div></div></div>
+<div class="panel"><h3>Academic progress by class</h3><div class="table-wrap"><table><thead><tr><th>Class</th><th>Learners</th><th>Average</th><th>Passed</th><th>Pass rate</th></tr></thead><tbody id="progressAcademicRows"></tbody></table></div></div>
+<div class="panel"><h3>Subject performance</h3><div class="table-wrap"><table><thead><tr><th>Subject</th><th>Marks recorded</th><th>Average</th><th>Pass rate</th></tr></thead><tbody id="progressSubjectRows"></tbody></table></div></div>
+<div class="panel"><h3>Learner progress</h3><div class="table-wrap"><table><thead><tr><th>Learner</th><th>Class</th><th>Subjects marked</th><th>Average</th><th>Passed subjects</th><th>Progress</th></tr></thead><tbody id="progressLearnerRows"></tbody></table></div></div>
+<div class="panel"><h3>Term comparison</h3><div class="table-wrap"><table><thead><tr><th>Term</th><th>Marks recorded</th><th>Average</th><th>Pass rate</th></tr></thead><tbody id="progressTermRows"></tbody></table></div></div>
+<div class="panel"><h3>Attendance by class</h3><div class="table-wrap"><table><thead><tr><th>Class</th><th>Enrolment</th><th>Today's present / late</th><th>Today's absent</th><th>Attendance rate</th></tr></thead><tbody id="progressRows"></tbody></table></div></div>
+<div class="panel" id="progressTeacherAttendancePanel"><h3>Teacher attendance summary</h3><div id="teacherProgress" class="small">No attendance data recorded.</div></div>
+<p class="notice">Progress is a monitoring tool, not an automatic promotion decision. Subject averages use the saved marks on a 100-point scale. Duplicate approved records are counted once using the newest submission; older records remain unchanged.</p>
 </section>
 
 <section class="page" id="page-assistance">
@@ -722,7 +727,30 @@ footer{color:#8795a5;padding:25px}
 <div class="table-wrap"><table id="rankResultsTable"><thead><tr><th>Position</th><th>Learner</th><th>Admission no.</th><th>Class</th><th>Total</th><th>Average</th><th>Result status</th></tr></thead><tbody id="rankRows"><tr><td colspan="7" class="empty">Choose the ranking period and tap View ranked results.</td></tr></tbody></table></div>
 </div></section>
 <section class="page" id="page-studentProgress"><div class="page-head"><div><h2>Student Progress</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>Student Progress</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
-<section class="page" id="page-reportArchive"><div class="page-head"><div><h2>Report Archive</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>Report Archive</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
+<section class="page" id="page-reportArchive">
+<div class="page-head"><div><h2>Report Archive</h2><p class="sub">Published school reports are preserved as permanent records.</p></div></div>
+<div class="panel" style="margin-bottom:16px">
+ <div class="page-head" style="margin-bottom:12px"><div><h3>Learner Search</h3><p class="small">Find learners already registered in WEVISA. Teachers see learners in their authorised classes.</p></div><span class="badge" id="reportArchiveLearnerCount">0 learners</span></div>
+ <p class="small" id="reportArchiveLearnerStatus" role="status">Loading registered learners…</p>
+ <div class="table-wrap"><table><thead><tr><th>Learner</th><th>Admission no.</th><th>Class</th><th>Existing report</th></tr></thead><tbody id="reportArchiveLearnerRows"><tr><td colspan="4" class="empty">Loading registered learners…</td></tr></tbody></table></div>
+</div>
+<div class="panel" style="margin-bottom:16px">
+ <div class="page-head" style="margin-bottom:12px"><div><h3>Published Reports</h3><p class="small">Search archived reports by learner name or admission number.</p></div><span class="badge">Permanent archive</span></div>
+ <div class="grid" style="grid-template-columns:minmax(220px,2fr) minmax(140px,1fr) auto;align-items:end">
+  <div class="field"><label for="reportArchiveSearch">Search student</label><input id="reportArchiveSearch" type="search" placeholder="Name or admission number" autocomplete="off"></div>
+  <div class="field"><label for="reportArchiveYear">Academic year</label><select id="reportArchiveYear"><option value="">All years</option></select></div>
+  <div class="field"><button type="button" id="reportArchiveSearchBtn">Search</button></div>
+ </div>
+ <p class="small" id="reportArchiveStatus" role="status">No archived reports found.</p>
+ <div class="table-wrap"><table><thead><tr><th>Year</th><th>Student</th><th>Class</th><th>Report up to</th><th>Published</th><th>Action</th></tr></thead><tbody id="reportArchiveRows"><tr><td colspan="6" class="empty">No archived reports found.</td></tr></tbody></table></div>
+</div>
+<div class="panel">
+ <div class="page-head" style="margin-bottom:12px"><div><h3>Monthly / Mid-term Reports</h3><p class="small">Published monthly and mid-term learner reports.</p></div></div>
+ <div class="table-wrap"><table><thead><tr><th>Month / Period</th><th>Student</th><th>Class</th><th>Published</th><th>Action</th></tr></thead><tbody id="monthlyReportArchiveRows"><tr><td colspan="5" class="empty">No monthly reports published yet.</td></tr></tbody></table></div>
+ <p class="small" style="margin-top:12px">Only published reports belong in this archive. Drafts and reports awaiting approval are not displayed.</p>
+</div>
+<div class="notice" style="margin-top:16px">Archive protection: each published report will be saved as an uneditable snapshot. Later changes to marks or learner details will not alter an archived report. Permanent publishing and retrieval will be enabled after the archive database structure is reviewed and approved.</div>
+</section>
 <section class="page" id="page-booksPapers">
 <div class="page-head"><div><h2>Books & Past Papers</h2><p class="sub">WEVISA learning resource library — books, study materials and past examination papers.</p></div></div>
 <div class="notice">Files are stored privately. Only signed-in WEVISA administrators and teachers can view library resources. Teachers can upload; administrators have read-only access.</div>
@@ -859,7 +887,69 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function formData(form){return Object.fromEntries(new FormData(form).entries())}
 function emptyRow(cols,msg){return `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`}
-function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));const mtw=$("monthlyTeacherWorkspace"),mai=$("monthlyAdminInfo");if(mtw){mtw.hidden=activeRole!=="teacher";mtw.style.setProperty("display",activeRole==="teacher"?"block":"none","important");}if(mai){mai.hidden=activeRole!=="admin";mai.style.setProperty("display",activeRole==="admin"?"block":"none","important");}if(name==="classAttendance")renderClassAttendance();if(name==="teacherAttendance")renderTeacherAttendance();if(name==="reports"){renderReportLearners();if(activeRole==="admin")loadPendingMarks();}if(name==="progress")renderProgress();if(name==="monthlyTests"){if(activeRole==="teacher")initMonthlyTestScreen();}if(name==="monthlyResults"){if(activeRole==="admin")initMonthlyResultsScreen();}if(name==="rankedResults")initRankedResultsScreen();if(name==="booksPapers")initWevisaResources();if(name==="myExams")initWevisaExams();if(name==="questionBank")initWevisaQuestionBank();}
+// Report Archive test interface: learner directory reads the existing, RLS-filtered db.learners list.
+// Archived report rows remain empty until the permanent snapshot archive is approved and connected.
+function renderReportArchiveLearners(){
+ const input=$("reportArchiveSearch"),rows=$("reportArchiveLearnerRows"),status=$("reportArchiveLearnerStatus"),count=$("reportArchiveLearnerCount");
+ if(!rows)return;
+ const allowed=activeRole==="teacher"?new Set(wellarsTeacherClasses().map(String)):null;
+ const all=(db.learners||[]).filter(l=>!allowed||allowed.has(String(l.className)));
+ const q=(input?.value||"").trim().toLowerCase();
+ const matches=all.filter(l=>(String(l.name||"")+" "+String(l.admission||"")).toLowerCase().includes(q)).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
+ if(count)count.textContent=`${matches.length} learner${matches.length===1?"":"s"}`;
+ if(!all.length){status.textContent="No registered learners are available in your authorised view. Check that the school records have loaded.";rows.innerHTML=emptyRow(4,"No learners found.");return;}
+ status.textContent=q?`${matches.length} matching learner${matches.length===1?"":"s"} found.`:`Showing ${matches.length} registered learner${matches.length===1?"":"s"}.`;
+ rows.innerHTML=matches.map(l=>`<tr><td>${esc(l.name||"—")}</td><td>${esc(l.admission||"—")}</td><td>${esc(l.className||"—")}</td><td>${activeRole==="admin"?`<button type="button" class="secondary" onclick="wellarsPreviewExistingReport('${String(l.id).replace(/[^0-9]/g,'')}')">Preview existing report</button>`:'Available after reports are published'}</td></tr>`).join("")||emptyRow(4,"No learners match your search.");
+}
+async function wellarsPreviewExistingReport(learnerId){
+ if(activeRole!=="admin"){alert("Only the administrator can prepare previously generated reports for archive review.");return;}
+ const learner=(db.learners||[]).find(l=>String(l.id)===String(learnerId));
+ if(!learner){alert("Learner record not found in the loaded school records.");return;}
+ if(!supabaseReady||!supabaseClient){alert("Please sign in and connect to the school database first.");return;}
+ const year=prompt("Enter the academic year for this existing report (for example, 2026-2027):",$("schoolYear")?.value||"2026-2027");
+ if(!year||!year.trim())return;
+ const term=prompt("Select the term to use for the report preview: enter 1st Term, 2nd Term or 3rd Term.","1st Term");
+ if(!["1st Term","2nd Term","3rd Term"].includes(term))return alert("Please enter exactly 1st Term, 2nd Term or 3rd Term.");
+ try{
+  showPage("reports");
+  const cls=$("reportClassFilter");if(cls){cls.value=learner.className;cls.dispatchEvent(new Event("change",{bubbles:true}));}
+  $("reportLearner").value=String(learner.id);$("reportYear").value=year.trim();$("reportTerm").value=term;
+  const level=wellarsClassLevel(learner.className)||"upper";$("reportLevel").value=level;buildReportInputs();
+  const {data,error}=await supabaseClient.from("exam_marks").select("subject_id,cat_marks,examination_marks,submitted_at,status").eq("learner_id",Number(learner.id)).eq("term",term).eq("academic_year",year.trim()).eq("status","approved");
+  if(error)throw error;
+  const latest=new Map();for(const item of data||[]){const key=String(item.subject_id);const old=latest.get(key);if(!old||String(item.submitted_at||"")>String(old.submitted_at||""))latest.set(key,item);}
+  if(!latest.size){alert("No approved marks were found for this learner, term and academic year. Draft, pending and returned marks are not eligible for report publication.");return;}
+  for(const item of latest.values()){
+   const subject=remoteSubjects.find(x=>String(x.id)===String(item.subject_id));
+   const row=[...document.querySelectorAll("#reportMarkRows tr[data-subject]")].find(r=>wellarsNormalSubject(r.dataset.subject)===wellarsNormalSubject(subject?.subject_name||""));
+   if(row){row.querySelector(".cat").value=item.cat_marks??"";row.querySelector(".exam").value=item.examination_marks??"";}
+  }
+  calcReport();await buildReportCard();
+  const preview=$("reportPreview");
+  preview.insertAdjacentHTML("afterbegin",`<div class="notice" style="margin-bottom:12px"><b>Reconstructed report preview — not yet archived.</b><br>This preview was rebuilt from currently available approved marks for ${esc(learner.name)} (${esc(term)}, ${esc(year.trim())}). It is not proof of the exact document originally published. The administrator must verify it before any archive migration is approved.</div>`);
+  preview.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(e){console.error(e);alert("Could not prepare the existing report preview: "+(e.message||String(e)));}
+}
+
+function initReportArchive(){
+ const input=$("reportArchiveSearch"),btn=$("reportArchiveSearchBtn");
+ if(input&&input.dataset.learnerBound!=="1"){
+  input.addEventListener("input",renderReportArchiveLearners);
+  input.dataset.learnerBound="1";
+ }
+ if(btn&&btn.dataset.bound!=="1"){
+  btn.addEventListener("click",()=>{
+   renderReportArchiveLearners();
+   const q=input?.value.trim()||"";
+   const status=$("reportArchiveStatus");
+   status.textContent=q?`No published archive records found for “${q}”. Registered learners are listed above; published report snapshots will appear here once the archive is connected.`:"No archived reports found. Published report snapshots will appear here once the archive is connected.";
+  });
+  btn.dataset.bound="1";
+ }
+ renderReportArchiveLearners();
+}
+
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));const mtw=$("monthlyTeacherWorkspace"),mai=$("monthlyAdminInfo");if(mtw){mtw.hidden=activeRole!=="teacher";mtw.style.setProperty("display",activeRole==="teacher"?"block":"none","important");}if(mai){mai.hidden=activeRole!=="admin";mai.style.setProperty("display",activeRole==="admin"?"block":"none","important");}if(name==="classAttendance")renderClassAttendance();if(name==="teacherAttendance")renderTeacherAttendance();if(name==="reports"){renderReportLearners();if(activeRole==="admin")loadPendingMarks();}if(name==="progress")renderProgress();if(name==="monthlyTests"){if(activeRole==="teacher")initMonthlyTestScreen();}if(name==="monthlyResults"){if(activeRole==="admin")initMonthlyResultsScreen();}if(name==="reportArchive")initReportArchive();if(name==="rankedResults")initRankedResultsScreen();if(name==="booksPapers")initWevisaResources();if(name==="myExams")initWevisaExams();if(name==="questionBank")initWevisaQuestionBank();}
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page)});
 $("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"short",day:"numeric"});
 $("teacherDate").value=today();$("classDate").value=today();
@@ -923,10 +1013,54 @@ function renderDashboard(){
   $("dashboardRecentActivities").innerHTML=activities.length?activities.slice(0,4).map(a=>{const d=a.date?new Date(a.date):null;const stamp=d&&!isNaN(d)?d.toLocaleDateString(undefined,{day:"2-digit",month:"short"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"}):"";return `<div class="wv-activity"><span class="wv-activity-text">${esc(a.text)}</span><time>${esc(stamp)}</time></div>`;}).join(""):'<div class="wv-empty">No recent school activities have been recorded yet.</div>';
 }
 function renderProgress(){
- $("progLearners").textContent=db.learners.length;$("progClasses").textContent=db.classes.filter(c=>db.learners.some(l=>l.className===c)).length;$("progRegisters").textContent=new Set(db.classAttendance.map(a=>a.date+"|"+a.className)).size;$("progResolved").textContent=db.requests.filter(r=>r.status==="Resolved").length;
- $("progressRows").innerHTML=db.classes.map(c=>{let enrolled=db.learners.filter(l=>l.className===c).length,rec=db.classAttendance.filter(a=>a.date===today()&&a.className===c),p=rec.filter(a=>a.status==="Present"||a.status==="Late").length,ab=rec.filter(a=>a.status==="Absent").length,rate=rec.length?Math.round(p/rec.length*100):0;return `<tr><td>${esc(c)}</td><td>${enrolled}</td><td>${p}</td><td>${ab}</td><td>${rec.length?rate+"%":"Not recorded"} ${rec.length?`<div class="progress"><span style="width:${rate}%"></span></div>`:""}</td></tr>`}).join("");
- let t=db.teacherAttendance.filter(a=>a.date===today()),present=t.filter(a=>a.status==="Present"||a.status==="Late").length;$("teacherProgress").textContent=t.length?`${present} of ${t.length} teachers present or late today (${Math.round(present/t.length*100)}%).`:"No attendance data recorded for today.";
+ const isTeacher=activeRole==="teacher";
+ const title=isTeacher?"Class Progress":"School Progress";
+ $("progressPageTitle").textContent=title;
+ $("progressNavLabel").textContent=title;
+ $("progressPageSubtitle").textContent=isTeacher?"Monitor academic performance, attendance and learner improvement in your authorised classes.":"Monitor academic performance, attendance and learner progress across the school.";
+ const teacherClasses=isTeacher?wellarsTeacherClasses():db.classes;
+ const classFilter=$("progressClassFilter");
+ const previous=classFilter.value;
+ classFilter.innerHTML='<option value="">'+(isTeacher?'All my classes':'All classes')+'</option>'+teacherClasses.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+ if(teacherClasses.includes(previous))classFilter.value=previous;else classFilter.value="";
+ const selectedClass=classFilter.value;
+ const visibleClasses=selectedClass?[selectedClass]:teacherClasses;
+ const learners=db.learners.filter(l=>visibleClasses.includes(String(l.className)));
+ const learnerIds=new Set(learners.map(l=>String(l.dbId??l.id)));
+ const selectedTerm=$("progressTermFilter").value||"1st Term";
+ const selectedYear=$("progressYearFilter").value.trim();
+ const termNumber=t=>{const m=String(t||"").match(/[123]/);return m?Number(m[0]):0;};
+ // Retain only approved marks in the selected year/term and visible learner scope.
+ const approved=(remoteMarks||[]).filter(m=>m.status==="approved"&&String(m.academic_year||"")===selectedYear&&termNumber(m.term)===termNumber(selectedTerm)&&learnerIds.has(String(m.learner_id)));
+ // Duplicate approved rows are safely collapsed for reporting only: latest submitted_at wins.
+ const newest=new Map();
+ approved.forEach(m=>{const key=[m.learner_id,m.subject_id,m.term,m.academic_year].join("|");const prior=newest.get(key);if(!prior||new Date(m.submitted_at||0)>=new Date(prior.submitted_at||0))newest.set(key,m);});
+ const marks=[...newest.values()].map(m=>({...m,score:Number(m.marks)})).filter(m=>Number.isFinite(m.score));
+ const stats=rows=>{const n=rows.length,avg=n?rows.reduce((a,m)=>a+m.score,0)/n:null,passed=rows.filter(m=>m.score>=50).length;return {n,avg,passed,rate:n?passed/n*100:null};};
+ const overall=stats(marks);
+ $("progLearners").textContent=learners.length;
+ $("progAverage").textContent=overall.avg===null?"—":overall.avg.toFixed(1)+"%";
+ $("progPassRate").textContent=overall.rate===null?"—":overall.rate.toFixed(1)+"%";
+ $("progRegisters").textContent=new Set(db.classAttendance.filter(a=>visibleClasses.includes(String(a.className))).map(a=>a.date+"|"+a.className)).size;
+ $("progResolved").textContent=db.requests.filter(r=>r.status==="Resolved").length;
+ $("progressAcademicRows").innerHTML=visibleClasses.map(c=>{const group=marks.filter(m=>{const l=learners.find(x=>String(x.dbId??x.id)===String(m.learner_id));return l&&String(l.className)===String(c);});const st=stats(group);const count=new Set(group.map(m=>String(m.learner_id))).size;return `<tr><td>${esc(c)}</td><td>${count}</td><td>${st.avg===null?'—':st.avg.toFixed(1)+'%'}</td><td>${st.n?st.passed+'/'+st.n:'—'}</td><td>${st.rate===null?'—':st.rate.toFixed(1)+'%'}</td></tr>`;}).join("")||'<tr><td colspan="5">No authorised classes are assigned.</td></tr>';
+ const subjects=(remoteSubjects||[]).filter(sub=>!isTeacher||wellarsTeacherAssignments().some(a=>String(a.subjectId)===String(sub.id)&&(!selectedClass||String(a.className)===selectedClass)));
+ $("progressSubjectRows").innerHTML=subjects.map(sub=>{const group=marks.filter(m=>String(m.subject_id)===String(sub.id));const st=stats(group);return `<tr><td>${esc(sub.subject_name||'Subject')}</td><td>${st.n}</td><td>${st.avg===null?'—':st.avg.toFixed(1)+'%'}</td><td>${st.rate===null?'—':st.rate.toFixed(1)+'%'}</td></tr>`;}).join("")||'<tr><td colspan="4">No approved subject marks are available for this selection.</td></tr>';
+ $("progressLearnerRows").innerHTML=learners.map(l=>{const group=marks.filter(m=>String(m.learner_id)===String(l.dbId??l.id));const st=stats(group);const label=st.avg===null?'No approved marks':st.avg>=50?'Pass':'Needs support';return `<tr><td>${esc(l.name)}</td><td>${esc(l.className||'—')}</td><td>${st.n}</td><td>${st.avg===null?'—':st.avg.toFixed(1)+'%'}</td><td>${st.n?st.passed+'/'+st.n:'—'}</td><td>${label}</td></tr>`;}).join("")||'<tr><td colspan="6">No learners found in this class scope.</td></tr>';
+ const allYearMarks=(remoteMarks||[]).filter(m=>m.status==="approved"&&String(m.academic_year||"")===selectedYear&&learnerIds.has(String(m.learner_id)));
+ const termRows=[];
+ ["1st Term","2nd Term","3rd Term"].forEach(term=>{const grouped=new Map();allYearMarks.filter(m=>termNumber(m.term)===termNumber(term)).forEach(m=>{const key=[m.learner_id,m.subject_id,m.term,m.academic_year].join("|");const prior=grouped.get(key);if(!prior||new Date(m.submitted_at||0)>=new Date(prior.submitted_at||0))grouped.set(key,m);});const rows=[...grouped.values()].map(m=>({...m,score:Number(m.marks)})).filter(m=>Number.isFinite(m.score));const st=stats(rows);termRows.push(`<tr><td>${term}</td><td>${st.n}</td><td>${st.avg===null?'—':st.avg.toFixed(1)+'%'}</td><td>${st.rate===null?'—':st.rate.toFixed(1)+'%'}</td></tr>`);});
+ $("progressTermRows").innerHTML=termRows.join("");
+ $("progressRows").innerHTML=visibleClasses.map(c=>{let enrolled=learners.filter(l=>l.className===c).length,rec=db.classAttendance.filter(a=>a.date===today()&&a.className===c),p=rec.filter(a=>a.status==="Present"||a.status==="Late").length,ab=rec.filter(a=>a.status==="Absent").length,rate=rec.length?Math.round(p/rec.length*100):0;return `<tr><td>${esc(c)}</td><td>${enrolled}</td><td>${p}</td><td>${ab}</td><td>${rec.length?rate+"%":"Not recorded"} ${rec.length?`<div class="progress"><span style="width:${rate}%"></span></div>`:""}</td></tr>`}).join("")||'<tr><td colspan="5">No authorised classes are available.</td></tr>';
+ const teacherPanel=$("progressTeacherAttendancePanel");
+ if(teacherPanel)teacherPanel.style.display=isTeacher?"none":"block";
+ if(!isTeacher){let t=db.teacherAttendance.filter(a=>a.date===today()),present=t.filter(a=>a.status==="Present"||a.status==="Late").length;$("teacherProgress").textContent=t.length?`${present} of ${t.length} teachers present or late today (${Math.round(present/t.length*100)}%).`:"No attendance data recorded for today.";}
 }
+// Progress filters are view-only; changing them never writes to school records.
+$("progressClassFilter")?.addEventListener("change",renderProgress);
+$("progressTermFilter")?.addEventListener("change",renderProgress);
+$("progressYearFilter")?.addEventListener("change",renderProgress);
+
 function renderRegisterStatus(){$("reminderRegisterStatus").innerHTML=db.classes.map(c=>{let done=db.classAttendance.some(a=>a.date===today()&&a.className===c);return `<p>${esc(c)} — <span class="tag ${done?"green":"orange"}">${done?"Register saved":"Awaiting register"}</span></p>`}).join("")}
 function renderClassChips(){$("classChips").innerHTML=db.classes.map(c=>`<span class="tag">${esc(c)} <button class="danger" style="padding:2px 5px;margin-left:4px" onclick="deleteClass('${esc(c)}')">×</button></span>`).join(" ")}
 function addClass(){let c=$("newClass").value.trim().toUpperCase();if(!c)return;if(db.classes.includes(c)){alert("That class already exists.");return}db.classes.push(c);$("newClass").value="";save()}
@@ -1824,8 +1958,12 @@ applyRole=function(profile){
   if(returnedPanel) returnedPanel.style.display=profile.role==='teacher'?'block':'none';
   if(profile.role==='admin') { setTimeout(()=>loadPendingMarks().catch(()=>{}),0); setTimeout(()=>wellarsRenderClassTeacherAssignments(),0); }
   if(profile.role==='teacher') setTimeout(()=>loadTeacherReturnedMarks().catch(()=>{}),0);
+  const progressButton=document.querySelector('nav button[data-page="progress"]');
+  if(progressButton)progressButton.style.display="";
+  const progressLabel=$("progressNavLabel");
+  if(progressLabel)progressLabel.textContent=profile.role==="teacher"?"Class Progress":"School Progress";
   if(profile.role==="teacher"){
-    document.querySelectorAll('nav button[data-page="teachers"],nav button[data-page="teacherAttendance"],nav button[data-page="progress"]').forEach(b=>b.style.display="none");
+    document.querySelectorAll('nav button[data-page="teachers"],nav button[data-page="teacherAttendance"]').forEach(b=>b.style.display="none");
     wellarsRefreshScopedUI();
   }
 };
@@ -1954,12 +2092,14 @@ async function wellarsGetTermMarks(learnerId,year,term,rows){
   if(local) return local;
   try{
     const {data,error}=await supabaseClient.from("exam_marks")
-      .select("subject_id,cat_marks,examination_marks")
-      .eq("learner_id",Number(learnerId)).eq("term",term).eq("academic_year",year);
+      .select("subject_id,cat_marks,examination_marks,submitted_at,status")
+      .eq("learner_id",Number(learnerId)).eq("term",term).eq("academic_year",year).eq("status","approved");
     if(error) throw error;
-    return (data||[]).map(item=>{
+    const latest=new Map();
+    for(const item of data||[]){const key=String(item.subject_id);const old=latest.get(key);if(!old||String(item.submitted_at||"")>String(old.submitted_at||""))latest.set(key,item);}
+    return [...latest.values()].map(item=>{
       const sub=remoteSubjects.find(x=>Number(x.id)===Number(item.subject_id));
-      return {subject:sub?.subject_name||"",cat:item.cat_marks??"",exam:item.examination_marks??"",marks:item.marks??null};
+      return {subject:sub?.subject_name||"",cat:item.cat_marks??"",exam:item.examination_marks??"",marks:null};
     });
   }catch(err){console.warn("Could not load term marks",term,err);return null;}
 }
