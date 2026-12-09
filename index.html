@@ -723,9 +723,105 @@ footer{color:#8795a5;padding:25px}
 </div></section>
 <section class="page" id="page-studentProgress"><div class="page-head"><div><h2>Student Progress</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>Student Progress</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
 <section class="page" id="page-reportArchive"><div class="page-head"><div><h2>Report Archive</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>Report Archive</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
-<section class="page" id="page-booksPapers"><div class="page-head"><div><h2>Books & Past Papers</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>Books & Past Papers</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
-<section class="page" id="page-questionBank"><div class="page-head"><div><h2>Question Bank</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>Question Bank</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
-<section class="page" id="page-myExams"><div class="page-head"><div><h2>My Exams & Tests</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>My Exams & Tests</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
+<section class="page" id="page-booksPapers">
+<div class="page-head"><div><h2>Books & Past Papers</h2><p class="sub">WEVISA learning resource library — books, study materials and past examination papers.</p></div></div>
+<div class="notice">Files are stored privately. Only signed-in WEVISA administrators and teachers can view library resources. Teachers can upload; administrators have read-only access.</div>
+<div id="wvResourceUploadPanel" class="panel hidden">
+  <h3>Upload a learning resource</h3>
+  <form id="wvResourceUploadForm">
+    <div class="grid">
+      <div><label for="wvResourceTitle">Resource title</label><input id="wvResourceTitle" name="title" maxlength="180" required placeholder="e.g. Mathematics P6 Learner's Book"></div>
+      <div><label for="wvResourceType">Resource type</label><select id="wvResourceType" name="resource_type" required><option value="book">Book</option><option value="past_paper">Past paper</option></select></div>
+      <div><label for="wvResourceClass">Class</label><select id="wvResourceClass" name="class_name"><option value="">All classes / not specified</option></select></div>
+      <div><label for="wvResourceSubject">Subject</label><select id="wvResourceSubject" name="subject_name"><option value="">All subjects / not specified</option></select></div>
+      <div><label for="wvResourceYear">Academic year</label><input id="wvResourceYear" name="academic_year" value="2026-2027" maxlength="20" placeholder="e.g. 2026-2027"></div>
+      <div><label for="wvResourceFile">Choose file (PDF, DOC or DOCX — maximum 20 MB)</label><input id="wvResourceFile" name="file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></div>
+    </div>
+    <div style="margin-top:12px"><label for="wvResourceDescription">Description (optional)</label><textarea id="wvResourceDescription" name="description" maxlength="1000" placeholder="Brief notes about this resource"></textarea></div>
+    <div class="actions"><button id="wvResourceUploadButton" type="submit">Upload resource</button><button type="reset" class="secondary">Clear form</button></div>
+    <p class="small" id="wvResourceUploadStatus" role="status" aria-live="polite"></p>
+  </form>
+</div>
+<div class="panel">
+  <h3>Search the resource library</h3>
+  <div class="toolbar">
+    <div><label for="wvResourceSearch">Search title or description</label><input id="wvResourceSearch" type="search" placeholder="Search books and papers..."></div>
+    <div><label for="wvResourceTypeFilter">Resource type</label><select id="wvResourceTypeFilter"><option value="">All types</option><option value="book">Books</option><option value="past_paper">Past papers</option></select></div>
+    <div><label for="wvResourceClassFilter">Class</label><select id="wvResourceClassFilter"><option value="">All classes</option></select></div>
+    <div><label for="wvResourceSubjectFilter">Subject</label><select id="wvResourceSubjectFilter"><option value="">All subjects</option></select></div>
+    <div><label for="wvResourceYearFilter">Academic year</label><input id="wvResourceYearFilter" placeholder="e.g. 2026-2027"></div>
+  </div>
+  <div class="actions"><button type="button" onclick="loadWevisaResources()">Refresh library</button><button type="button" class="secondary" onclick="clearWevisaResourceFilters()">Clear filters</button></div>
+  <p class="small" id="wvResourceLibraryStatus" role="status" aria-live="polite">Open this section to load available resources.</p>
+  <div class="table-wrap"><table style="min-width:760px"><thead><tr><th>Title</th><th>Type</th><th>Class</th><th>Subject</th><th>Academic year</th><th>Uploaded</th><th>File</th></tr></thead><tbody id="wvResourceRows"><tr><td colspan="7" class="empty">Resources will appear here.</td></tr></tbody></table></div>
+</div>
+</section>
+<section class="page" id="page-questionBank">
+<div class="page-head"><div><h2>Question Bank</h2><p class="sub">Create, save, search and manage examination questions for WEVISA.</p></div></div>
+<div class="notice">Teachers can create questions for their assigned classes and subjects. The administrator can view and manage the school question bank.</div>
+<div class="panel" id="wvQuestionFormPanel"><h3 id="wvQuestionFormHeading">Create a question</h3>
+<form id="wvQuestionForm"><input type="hidden" id="wvQuestionId">
+<div class="grid">
+ <div><label for="wvQuestionClass">Class</label><select id="wvQuestionClass" required><option value="">Select class</option></select></div>
+ <div><label for="wvQuestionSubject">Subject</label><select id="wvQuestionSubject" required><option value="">Select subject</option></select></div>
+ <div><label for="wvQuestionType">Question type</label><select id="wvQuestionType" required><option value="multiple_choice">Multiple choice</option><option value="true_false">True / False</option><option value="short_answer">Short answer</option><option value="essay">Essay / structured</option></select></div>
+ <div><label for="wvQuestionTopic">Topic (optional)</label><input id="wvQuestionTopic" maxlength="120" placeholder="e.g. Fractions"></div>
+ <div><label for="wvQuestionMarks">Marks</label><input id="wvQuestionMarks" type="number" min="0.5" max="100" step="0.5" value="1" required></div>
+ <div><label for="wvQuestionDifficulty">Difficulty</label><select id="wvQuestionDifficulty"><option value="medium">Medium</option><option value="easy">Easy</option><option value="hard">Hard</option></select></div>
+</div>
+<div style="margin-top:12px"><label for="wvQuestionText">Question</label><textarea id="wvQuestionText" rows="4" maxlength="10000" required placeholder="Type the question here..."></textarea></div>
+<div id="wvQuestionOptionsWrap" style="margin-top:12px"><label for="wvQuestionOptions">Answer options (one option per line)</label><textarea id="wvQuestionOptions" rows="4" placeholder="Option A&#10;Option B&#10;Option C&#10;Option D"></textarea></div>
+<div style="margin-top:12px"><label for="wvQuestionAnswer">Correct answer / marking guide (optional for essay)</label><textarea id="wvQuestionAnswer" rows="3" maxlength="5000" placeholder="Enter the correct answer or marking guide"></textarea></div>
+<div class="actions"><button id="wvQuestionSaveButton" type="submit">Save question</button><button type="button" class="secondary" onclick="resetWevisaQuestionForm()">Clear form</button></div>
+<p class="small" id="wvQuestionFormStatus" role="status" aria-live="polite"></p>
+</form></div>
+<div class="panel"><h3>Saved questions</h3>
+<div class="toolbar"><div><label for="wvQuestionSearch">Search questions</label><input id="wvQuestionSearch" type="search" placeholder="Search question text or topic"></div><div><label for="wvQuestionClassFilter">Class</label><select id="wvQuestionClassFilter"><option value="">All classes</option></select></div><div><label for="wvQuestionSubjectFilter">Subject</label><select id="wvQuestionSubjectFilter"><option value="">All subjects</option></select></div><div><label for="wvQuestionTypeFilter">Question type</label><select id="wvQuestionTypeFilter"><option value="">All types</option><option value="multiple_choice">Multiple choice</option><option value="true_false">True / False</option><option value="short_answer">Short answer</option><option value="essay">Essay / structured</option></select></div></div>
+<p class="small" id="wvQuestionListStatus" role="status"></p>
+<div class="table-wrap"><table style="min-width:900px"><thead><tr><th>Question</th><th>Class</th><th>Subject</th><th>Type</th><th>Topic</th><th>Marks</th><th>Difficulty</th><th>Actions</th></tr></thead><tbody id="wvQuestionRows"><tr><td colspan="8" class="empty">Open Question Bank to load saved questions.</td></tr></tbody></table></div>
+</div></section>
+<section class="page" id="page-myExams">
+<div class="page-head"><div><h2>My Exams & Tests</h2><p class="sub">WEVISA examination paper preparation, submission and printing communication.</p></div></div>
+<div class="notice">This workspace is for preparing and submitting examination papers for printing. It is not an online examination for learners. Teachers can view their own sent-paper archive; the administrator can review papers from all teachers.</div>
+<div id="wvExamTeacherWorkspace">
+  <div class="panel"><h3>Prepare and send an examination paper</h3>
+    <form id="wvExamUploadForm">
+      <div class="grid">
+        <div><label for="wvExamTitle">Title</label><input id="wvExamTitle" maxlength="180" required placeholder="e.g. Mathematics Term 1 test"></div>
+        <div><label for="wvExamClass">Class</label><select id="wvExamClass" required><option value="">Select assigned class</option></select></div>
+        <div><label for="wvExamSubject">Subject</label><select id="wvExamSubject" required><option value="">Select assigned subject</option></select></div>
+        <div><label for="wvExamTerm">Term</label><select id="wvExamTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+        <div><label for="wvExamKind">Kind</label><select id="wvExamKind"><option value="Test (CATS)">Test (CATS)</option><option value="Examination">Examination</option></select></div>
+        <div><label for="wvExamDuration">Duration (minutes)</label><input id="wvExamDuration" type="number" min="1" max="600" placeholder="e.g. 90"></div>
+        <div><label for="wvExamFile">Upload ready paper (PDF, DOC, DOCX, TXT, JPG, PNG, XLS, XLSX — max 20 MB)</label><input id="wvExamFile" type="file" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.xls,.xlsx" required></div>
+      </div>
+      <div style="margin-top:12px"><label for="wvExamInstructions">Instructions to students (optional)</label><textarea id="wvExamInstructions" maxlength="3000" rows="3" placeholder="Instructions to appear on the paper"></textarea></div>
+      <div style="margin-top:12px"><label for="wvExamOfficerNote">Note to the examination officer (copies, paper size...)</label><textarea id="wvExamOfficerNote" maxlength="2000" rows="3" placeholder="Add printing or handling instructions"></textarea></div>
+      <div class="actions"><button id="wvExamSendButton" type="submit">Upload and send</button><button type="reset" class="secondary">Clear form</button></div>
+      <p class="small" id="wvExamUploadStatus" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  <div class="panel" id="wvPaperBuilderPanel"><h3>Build a paper from the Question Bank</h3>
+    <p class="small">Select the class and subject to find saved questions. Tick the questions you want, check the total marks, then generate and send the paper to the administrator for review. Correct answers are not included in the student paper.</p>
+    <div class="grid">
+      <div><label for="wvBuilderTitle">Paper title</label><input id="wvBuilderTitle" maxlength="180" required placeholder="e.g. Mathematics Term 1 test"></div>
+      <div><label for="wvBuilderClass">Class</label><select id="wvBuilderClass" required><option value="">Select assigned class</option></select></div>
+      <div><label for="wvBuilderSubject">Subject</label><select id="wvBuilderSubject" required><option value="">Select assigned subject</option></select></div>
+      <div><label for="wvBuilderTerm">Term</label><select id="wvBuilderTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+      <div><label for="wvBuilderKind">Kind</label><select id="wvBuilderKind"><option value="Test (CATS)">Test (CATS)</option><option value="Examination">Examination</option></select></div>
+      <div><label for="wvBuilderDuration">Duration (minutes)</label><input id="wvBuilderDuration" type="number" min="1" max="600" placeholder="e.g. 90"></div>
+    </div>
+    <div style="margin-top:12px"><label for="wvBuilderInstructions">Instructions to students (optional)</label><textarea id="wvBuilderInstructions" maxlength="3000" rows="3" placeholder="Instructions to appear on the paper"></textarea></div>
+    <div class="actions"><button type="button" class="secondary" id="wvBuilderLoadQuestions">Load available questions</button><strong id="wvBuilderTotalMarks">Selected questions: 0 · Total marks: 0</strong></div>
+    <p class="small" id="wvBuilderQuestionStatus" role="status" aria-live="polite">Choose a class and subject, then load questions.</p>
+    <div id="wvBuilderQuestionList" class="wv-builder-question-list"><p class="small">No questions loaded yet.</p></div>
+    <div class="actions"><button type="button" id="wvBuilderSendButton">Generate paper and send for review</button></div>
+    <p class="small" id="wvBuilderSendStatus" role="status" aria-live="polite"></p>
+  </div>
+</div>
+<div id="wvExamAdminWorkspace" class="hidden"><div class="panel"><h3>Examination papers received</h3><p class="small">Review teacher submissions, open the paper, and update its printing status. Teachers will see the status and your response in their sent archive.</p><div class="toolbar"><div><label for="wvExamAdminSearch">Search papers</label><input id="wvExamAdminSearch" type="search" placeholder="Title, teacher, class or subject"></div><div><label for="wvExamAdminStatus">Status</label><select id="wvExamAdminStatus"><option value="">All statuses</option><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="approved_for_printing">Approved for printing</option><option value="returned_to_teacher">Returned to teacher</option><option value="printed">Printed</option></select></div></div><p class="small" id="wvExamAdminStatusText" role="status"></p><div class="table-wrap"><table style="min-width:900px"><thead><tr><th>Paper</th><th>Teacher</th><th>Class / Subject</th><th>Term / Kind</th><th>Submitted</th><th>File</th><th>Review</th></tr></thead><tbody id="wvExamAdminRows"><tr><td colspan="7" class="empty">Open this section to load submissions.</td></tr></tbody></table></div></div></div>
+<div id="wvExamTeacherArchive" class="panel"><h3>My sent exams archive</h3><p class="small">A record of papers you have sent to the administrator, including their current review and printing status.</p><div class="toolbar"><div><label for="wvExamArchiveSearch">Search my papers</label><input id="wvExamArchiveSearch" type="search" placeholder="Search title, class or subject"></div><div><label for="wvExamArchiveStatus">Status</label><select id="wvExamArchiveStatus"><option value="">All statuses</option><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="approved_for_printing">Approved for printing</option><option value="returned_to_teacher">Returned to teacher</option><option value="printed">Printed</option></select></div></div><p class="small" id="wvExamArchiveStatusText" role="status"></p><div class="table-wrap"><table style="min-width:850px"><thead><tr><th>Title</th><th>Class</th><th>Subject</th><th>Term / Kind</th><th>Submitted</th><th>Status</th><th>Administrator response</th><th>File</th></tr></thead><tbody id="wvExamArchiveRows"><tr><td colspan="8" class="empty">Your sent papers will appear here.</td></tr></tbody></table></div></div>
+</section>
 <section class="page" id="page-anonymousHelp"><div class="page-head"><div><h2>Ask Anonymously</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>Ask Anonymously</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
 <footer>WELLARS VISION ACADEMY © 2026. All rights reserved.</footer>
 </main></div>
@@ -763,7 +859,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function formData(form){return Object.fromEntries(new FormData(form).entries())}
 function emptyRow(cols,msg){return `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`}
-function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));const mtw=$("monthlyTeacherWorkspace"),mai=$("monthlyAdminInfo");if(mtw){mtw.hidden=activeRole!=="teacher";mtw.style.setProperty("display",activeRole==="teacher"?"block":"none","important");}if(mai){mai.hidden=activeRole!=="admin";mai.style.setProperty("display",activeRole==="admin"?"block":"none","important");}if(name==="classAttendance")renderClassAttendance();if(name==="teacherAttendance")renderTeacherAttendance();if(name==="reports"){renderReportLearners();if(activeRole==="admin")loadPendingMarks();}if(name==="progress")renderProgress();if(name==="monthlyTests"){if(activeRole==="teacher")initMonthlyTestScreen();}if(name==="monthlyResults"){if(activeRole==="admin")initMonthlyResultsScreen();}if(name==="rankedResults")initRankedResultsScreen();}
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));const mtw=$("monthlyTeacherWorkspace"),mai=$("monthlyAdminInfo");if(mtw){mtw.hidden=activeRole!=="teacher";mtw.style.setProperty("display",activeRole==="teacher"?"block":"none","important");}if(mai){mai.hidden=activeRole!=="admin";mai.style.setProperty("display",activeRole==="admin"?"block":"none","important");}if(name==="classAttendance")renderClassAttendance();if(name==="teacherAttendance")renderTeacherAttendance();if(name==="reports"){renderReportLearners();if(activeRole==="admin")loadPendingMarks();}if(name==="progress")renderProgress();if(name==="monthlyTests"){if(activeRole==="teacher")initMonthlyTestScreen();}if(name==="monthlyResults"){if(activeRole==="admin")initMonthlyResultsScreen();}if(name==="rankedResults")initRankedResultsScreen();if(name==="booksPapers")initWevisaResources();if(name==="myExams")initWevisaExams();if(name==="questionBank")initWevisaQuestionBank();}
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page)});
 $("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"short",day:"numeric"});
 $("teacherDate").value=today();$("classDate").value=today();
@@ -2835,8 +2931,428 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 })();
 </script>
 
+
+<style id="wevisa-books-papers-style">
+#wvResourceUploadPanel .grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+#wvResourceUploadPanel textarea{min-height:72px}
+#wvResourceRows .wv-resource-title{font-weight:800;color:#163d63}
+#wvResourceRows .wv-resource-meta{display:block;color:#718096;font-size:10px;margin-top:3px}
+#wvResourceRows .wv-file-button{white-space:nowrap}
+@media(max-width:600px){#wvResourceUploadPanel .grid{grid-template-columns:1fr}}
+</style>
+
+<script id="wevisa-exams-functionality">
+const WV_EXAM_BUCKET="wevisa-exam-papers", WV_EXAM_MAX_BYTES=20*1024*1024;
+const WV_EXAM_ALLOWED_EXT=new Set(["pdf","doc","docx","txt","jpg","jpeg","png","xls","xlsx"]);
+let wvExamRows=[],wvExamInitialized=false,wvExamBusy=false;
+const wvExamStatusLabels={submitted:"Submitted",under_review:"Under review",approved_for_printing:"Approved for printing",returned_to_teacher:"Returned to teacher",printed:"Printed"};
+function initWevisaExams(){
+ const teacher=activeRole==="teacher",admin=activeRole==="admin";
+ $("wvExamTeacherWorkspace").classList.toggle("hidden",!teacher);
+ $("wvExamTeacherArchive").classList.toggle("hidden",!teacher);
+ $("wvExamAdminWorkspace").classList.toggle("hidden",!admin);
+ if(!teacher&&!admin)return;
+ if(!wvExamInitialized){
+  $("wvExamUploadForm").addEventListener("submit",submitWevisaExamPaper);
+  $("wvExamArchiveSearch").addEventListener("input",renderWevisaExamArchive);
+  $("wvExamArchiveStatus").addEventListener("change",renderWevisaExamArchive);
+  $("wvExamAdminSearch").addEventListener("input",renderWevisaExamAdmin);
+  $("wvExamAdminStatus").addEventListener("change",renderWevisaExamAdmin);
+  $("wvExamClass").addEventListener("change",populateWevisaExamSubjects);
+  $("wvBuilderClass").addEventListener("change",populateWevisaBuilderSubjects);
+  $("wvBuilderSubject").addEventListener("change",loadWevisaPaperBuilderQuestions);
+  $("wvBuilderLoadQuestions").addEventListener("click",loadWevisaPaperBuilderQuestions);
+  $("wvBuilderQuestionList").addEventListener("change",updateWevisaBuilderSelection);
+  $("wvBuilderSendButton").addEventListener("click",sendWevisaBuiltPaper);
+  wvExamInitialized=true;
+ }
+ populateWevisaExamClasses();populateWevisaBuilderClasses();loadWevisaExamPapers();
+}
+function populateWevisaExamClasses(){
+ const classes=activeRole==="teacher"?wellarsTeacherClasses():(db.classes||[]);
+ const el=$("wvExamClass"),keep=el.value;
+ el.innerHTML='<option value="">Select assigned class</option>'+[...new Set(classes)].sort().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+ if(classes.includes(keep))el.value=keep;
+ populateWevisaExamSubjects();
+}
+function populateWevisaExamSubjects(){
+ const cls=$("wvExamClass").value;
+ const assignments=activeRole==="teacher"?wellarsTeacherAssignments().filter(a=>String(a.className)===String(cls)):[];
+ const allowed=activeRole==="teacher"?new Set(assignments.map(a=>String(a.subjectId))):null;
+ const subjects=(remoteSubjects||[]).filter(s=>!allowed||allowed.has(String(s.id))).sort((a,b)=>String(a.subject_name).localeCompare(String(b.subject_name)));
+ const el=$("wvExamSubject"),keep=el.value;
+ el.innerHTML='<option value="">Select assigned subject</option>'+subjects.map(s=>`<option value="${esc(s.subject_name)}">${esc(s.subject_name)}</option>`).join("");
+ if(subjects.some(s=>s.subject_name===keep))el.value=keep;
+}
+let wvBuilderQuestions=[],wvBuilderSelected=new Set(),wvBuilderQuestionsLoading=false;
+function populateWevisaBuilderClasses(){
+ const classes=wellarsTeacherClasses(),el=$("wvBuilderClass"),keep=el.value;
+ el.innerHTML='<option value="">Select assigned class</option>'+[...new Set(classes)].sort().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+ if(classes.includes(keep))el.value=keep;
+ populateWevisaBuilderSubjects();
+}
+function populateWevisaBuilderSubjects(){
+ const cls=$("wvBuilderClass").value,assignments=wellarsTeacherAssignments().filter(a=>String(a.className)===String(cls));
+ const allowed=new Set(assignments.map(a=>String(a.subjectId)));
+ const subjects=(remoteSubjects||[]).filter(x=>allowed.has(String(x.id))).sort((a,b)=>String(a.subject_name).localeCompare(String(b.subject_name)));
+ const el=$("wvBuilderSubject"),keep=el.value;
+ el.innerHTML='<option value="">Select assigned subject</option>'+subjects.map(x=>`<option value="${esc(x.subject_name)}">${esc(x.subject_name)}</option>`).join("");
+ if(subjects.some(x=>x.subject_name===keep))el.value=keep;
+ wvBuilderQuestions=[];wvBuilderSelected.clear();renderWevisaPaperBuilderQuestions();
+}
+async function loadWevisaPaperBuilderQuestions(){
+ if(activeRole!=="teacher"||!currentAuthUser?.id)return;
+ const cls=$("wvBuilderClass").value,subject=$("wvBuilderSubject").value,status=$("wvBuilderQuestionStatus");
+ if(!cls||!subject){status.textContent="Select an assigned class and subject first.";return;}
+ if(!wellarsTeacherAssignments().some(a=>String(a.className)===String(cls)&&String(a.subject)===String(subject))){status.textContent="This subject is not assigned to you for the selected class.";return;}
+ if(wvBuilderQuestionsLoading)return;wvBuilderQuestionsLoading=true;status.textContent="Loading questions…";
+ try{
+  const {data,error}=await supabaseClient.from("wevisa_question_bank").select("id,class_name,subject_name,question_type,question_text,options,marks,topic,difficulty,created_by").eq("class_name",cls).eq("subject_name",subject).order("created_at",{ascending:false});
+  if(error)throw error;wvBuilderQuestions=Array.isArray(data)?data:[];
+  const validIds=new Set(wvBuilderQuestions.map(x=>String(x.id)));wvBuilderSelected=new Set([...wvBuilderSelected].filter(id=>validIds.has(id)));
+  renderWevisaPaperBuilderQuestions();status.textContent=`${wvBuilderQuestions.length} question${wvBuilderQuestions.length===1?"":"s"} available for ${cls} · ${subject}.`;
+ }catch(e){console.error("WEVISA paper builder questions failed",e);status.textContent="Could not load questions: "+(e.message||"Please try again.");}
+ finally{wvBuilderQuestionsLoading=false;}
+}
+function renderWevisaPaperBuilderQuestions(){
+ const host=$("wvBuilderQuestionList");if(!host)return;
+ if(!wvBuilderQuestions.length){host.innerHTML='<p class="small">No questions loaded. Choose a class and subject, then load available questions.</p>';updateWevisaBuilderTotal();return;}
+ host.innerHTML=wvBuilderQuestions.map((q,i)=>`<label class="wv-builder-question"><input type="checkbox" value="${esc(String(q.id))}" ${wvBuilderSelected.has(String(q.id))?"checked":""}><span><strong>${i+1}. ${esc(q.question_text)}</strong><small>${esc(WV_QUESTION_TYPES[q.question_type]||q.question_type)} · ${esc(q.marks)} mark(s)${q.topic?" · "+esc(q.topic):""}</small>${Array.isArray(q.options)&&q.options.length?`<small>${q.options.map((v,j)=>String.fromCharCode(65+j)+". "+esc(v)).join(" | ")}</small>`:""}</span></label>`).join("");
+ updateWevisaBuilderTotal();
+}
+function updateWevisaBuilderSelection(e){
+ const box=e.target.closest('input[type="checkbox"]');if(!box)return;
+ if(box.checked)wvBuilderSelected.add(String(box.value));else wvBuilderSelected.delete(String(box.value));updateWevisaBuilderTotal();
+}
+function updateWevisaBuilderTotal(){
+ const selected=wvBuilderQuestions.filter(q=>wvBuilderSelected.has(String(q.id))),total=selected.reduce((n,q)=>n+Number(q.marks||0),0);
+ $("wvBuilderTotalMarks").textContent=`Selected questions: ${selected.length} · Total marks: ${Number(total.toFixed(2))}`;
+}
+function buildWevisaPaperText(){
+ const title=$("wvBuilderTitle").value.trim(),cls=$("wvBuilderClass").value,subject=$("wvBuilderSubject").value,term=$("wvBuilderTerm").value,kind=$("wvBuilderKind").value,duration=$("wvBuilderDuration").value,instructions=$("wvBuilderInstructions").value.trim();
+ const selected=wvBuilderQuestions.filter(q=>wvBuilderSelected.has(String(q.id)));
+ const lines=["WEVISA — WELLARS VISION ACADEMY",title.toUpperCase(),`Class: ${cls}    Subject: ${subject}`,`Term: ${term}    Type: ${kind}`,duration?`Duration: ${duration} minutes`:"",`Total marks: ${Number(selected.reduce((n,q)=>n+Number(q.marks||0),0).toFixed(2))}`];
+ if(instructions)lines.push("INSTRUCTIONS",instructions);
+ lines.push("", "QUESTIONS", "");
+ selected.forEach((q,i)=>{lines.push(`${i+1}. ${q.question_text} (${q.marks} mark${Number(q.marks)===1?"":"s"})`);if(Array.isArray(q.options)&&q.options.length)q.options.forEach((v,j)=>lines.push(`   ${String.fromCharCode(65+j)}. ${v}`));lines.push("");});
+ lines.push("\nEND OF PAPER");return lines.filter(x=>x!=="").join("\n");
+}
+async function sendWevisaBuiltPaper(){
+ const title=$("wvBuilderTitle").value.trim(),cls=$("wvBuilderClass").value,subject=$("wvBuilderSubject").value,status=$("wvBuilderSendStatus"),button=$("wvBuilderSendButton");
+ if(activeRole!=="teacher"||!currentAuthUser?.id){status.textContent="Only a signed-in teacher can send a paper from this builder.";return;}
+ if(!title||!cls||!subject){status.textContent="Enter a title and select the assigned class and subject.";return;}
+ if(!wellarsTeacherAssignments().some(a=>String(a.className)===String(cls)&&String(a.subject)===String(subject))){status.textContent="This subject is not assigned to you for the selected class.";return;}
+ const selected=wvBuilderQuestions.filter(q=>wvBuilderSelected.has(String(q.id)));
+ if(!selected.length){status.textContent="Select at least one question before generating the paper.";return;}
+ const duration=$("wvBuilderDuration").value?Number($("wvBuilderDuration").value):null;if(duration!==null&&(!Number.isInteger(duration)||duration<1||duration>600)){status.textContent="Duration must be between 1 and 600 minutes.";return;}
+ const textContent=buildWevisaPaperText(),safeTitle=title.replace(/[^a-z0-9-_]+/gi,"_").replace(/^_+|_+$/g,"").slice(0,70)||"WEVISA_Paper";
+ const file=new File([textContent],safeTitle+".txt",{type:"text/plain;charset=utf-8"});if(file.size>WV_EXAM_MAX_BYTES){status.textContent="The generated paper exceeds the 20 MB limit.";return;}
+ const path=`${currentAuthUser.id}/${crypto.randomUUID()}.txt`;button.disabled=true;button.textContent="Sending…";status.textContent="Generating paper and sending it to the administrator…";let uploaded=false;
+ try{
+  const {error:upErr}=await supabaseClient.storage.from(WV_EXAM_BUCKET).upload(path,file,{contentType:"text/plain",upsert:false});if(upErr)throw upErr;uploaded=true;
+  const record={title,class_name:cls,subject_name:subject,term:$("wvBuilderTerm").value,kind:$("wvBuilderKind").value,duration_minutes:duration,instructions:$("wvBuilderInstructions").value.trim()||null,officer_note:null,original_file_name:file.name,storage_path:path,mime_type:"text/plain",file_size:file.size,submitted_by:currentAuthUser.id,status:"submitted"};
+  const {error:insErr}=await supabaseClient.from("wevisa_exam_papers").insert(record);if(insErr)throw new Error("The paper file was generated and uploaded, but its submission record could not be saved. Contact the administrator. "+insErr.message);
+  status.textContent="Paper generated and sent successfully. It is now in your Sent Exams Archive and the administrator's review inbox.";wvBuilderSelected.clear();renderWevisaPaperBuilderQuestions();await loadWevisaExamPapers();
+ }catch(e){console.error("WEVISA generated paper submission failed",{error:e,uploaded,path});status.textContent=e.message||"Could not generate and send the paper.";}
+ finally{button.disabled=false;button.textContent="Generate paper and send for review";}
+}
+async function loadWevisaExamPapers(){
+ if(wvExamBusy)return;wvExamBusy=true;
+ const target=activeRole==="admin"?$("wvExamAdminRows") : $("wvExamArchiveRows");
+ if(target)target.innerHTML=emptyRow(activeRole==="admin"?7:8,"Loading examination papers…");
+ try{
+  let q=supabaseClient.from("wevisa_exam_papers").select("id,title,class_name,subject_name,term,kind,duration_minutes,instructions,officer_note,original_file_name,storage_path,mime_type,file_size,submitted_by,submitted_at,status,admin_note,reviewed_at").order("submitted_at",{ascending:false});
+  if(activeRole==="teacher")q=q.eq("submitted_by",currentAuthUser.id);
+  const {data,error}=await q;if(error)throw error;wvExamRows=Array.isArray(data)?data:[];
+  renderWevisaExamArchive();renderWevisaExamAdmin();
+  if(activeRole==="teacher")$("wvExamArchiveStatusText").textContent=`${wvExamRows.length} paper${wvExamRows.length===1?"":"s"} in your sent archive.`;
+  if(activeRole==="admin")$("wvExamAdminStatusText").textContent=`${wvExamRows.length} submitted paper${wvExamRows.length===1?"":"s"} available for review.`;
+ }catch(e){console.error("WEVISA exam papers load failed",e);if(target)target.innerHTML=emptyRow(activeRole==="admin"?7:8,"Could not load papers: "+esc(e.message||String(e)));}
+ finally{wvExamBusy=false;}
+}
+function renderWevisaExamArchive(){
+ if(activeRole!=="teacher")return;const q=$("wvExamArchiveSearch").value.trim().toLowerCase(),st=$("wvExamArchiveStatus").value;
+ const rows=wvExamRows.filter(r=>(!q||[r.title,r.class_name,r.subject_name].some(v=>String(v||"").toLowerCase().includes(q)))&&(!st||r.status===st));
+ $("wvExamArchiveRows").innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.title)}</td><td>${esc(r.class_name)}</td><td>${esc(r.subject_name)}</td><td>${esc(r.term)}<span class="wv-resource-meta">${esc(r.kind)}</span></td><td>${esc(r.submitted_at?new Date(r.submitted_at).toLocaleString():"—")}</td><td><span class="tag">${esc(wvExamStatusLabels[r.status]||r.status)}</span></td><td>${esc(r.admin_note||"Awaiting administrator review")}</td><td><button type="button" class="wv-file-button" onclick="openWevisaExamPaper('${r.id}')">View paper</button></td></tr>`).join(""):emptyRow(8,"No sent papers match your search.");
+}
+function renderWevisaExamAdmin(){
+ if(activeRole!=="admin")return;const q=$("wvExamAdminSearch").value.trim().toLowerCase(),st=$("wvExamAdminStatus").value;
+ const teacherName=r=>db.teachers.find(t=>String(t.authUserId||"")===String(r.submitted_by))?.name||"Teacher account";
+ const rows=wvExamRows.filter(r=>(!q||[r.title,r.class_name,r.subject_name,teacherName(r)].some(v=>String(v||"").toLowerCase().includes(q)))&&(!st||r.status===st));
+ $("wvExamAdminRows").innerHTML=rows.length?rows.map(r=>`<tr><td><strong>${esc(r.title)}</strong><span class="wv-resource-meta">${esc(r.officer_note||"")}</span></td><td>${esc(teacherName(r))}</td><td>${esc(r.class_name)} / ${esc(r.subject_name)}</td><td>${esc(r.term)}<span class="wv-resource-meta">${esc(r.kind)}${r.duration_minutes?" · "+esc(r.duration_minutes)+" min":""}</span></td><td>${esc(r.submitted_at?new Date(r.submitted_at).toLocaleString():"—")}</td><td><button type="button" class="wv-file-button" onclick="openWevisaExamPaper('${r.id}')">Open paper</button></td><td><select id="wvExamState_${r.id}">${Object.entries(wvExamStatusLabels).map(([v,l])=>`<option value="${v}" ${r.status===v?"selected":""}>${l}</option>`).join("")}</select><textarea id="wvExamNote_${r.id}" rows="2" maxlength="2000" placeholder="Response to teacher">${esc(r.admin_note||"")}</textarea><button type="button" onclick="saveWevisaExamReview('${r.id}')">Save review</button></td></tr>`).join(""):emptyRow(7,"No papers match this search.");
+}
+async function openWevisaExamPaper(id){
+ const r=wvExamRows.find(x=>String(x.id)===String(id));if(!r||!['admin','teacher'].includes(activeRole))return alert("You are not authorized to open this paper.");
+ try{const {data,error}=await supabaseClient.storage.from(WV_EXAM_BUCKET).createSignedUrl(r.storage_path,300,{download:r.original_file_name});if(error)throw error;if(!data?.signedUrl)throw new Error("Secure file link unavailable.");window.open(data.signedUrl,"_blank","noopener,noreferrer");}catch(e){alert("Could not open paper: "+(e.message||String(e)));}
+}
+async function submitWevisaExamPaper(event){
+ event.preventDefault();if(activeRole!=="teacher"||!currentAuthUser?.id)return alert("Only signed-in teachers can submit papers.");
+ const cls=$("wvExamClass").value,subject=$("wvExamSubject").value,file=$("wvExamFile").files[0],status=$("wvExamUploadStatus"),button=$("wvExamSendButton");
+ if(!cls||!subject)return status.textContent="Select a class and subject assigned to you.";
+ if(!wellarsTeacherAssignments().some(a=>String(a.className)===String(cls)&&String(a.subject)===String(subject)))return status.textContent="This subject is not assigned to you for the selected class.";
+ if(!file)return status.textContent="Choose the ready examination paper to upload.";
+ const ext=(file.name.split(".").pop()||"").toLowerCase();if(!WV_EXAM_ALLOWED_EXT.has(ext))return status.textContent="This file type is not supported.";
+ if(file.size<=0||file.size>WV_EXAM_MAX_BYTES)return status.textContent="The paper must be no larger than 20 MB.";
+ const path=`${currentAuthUser.id}/${crypto.randomUUID()}.${ext}`;button.disabled=true;button.textContent="Sending…";status.textContent="Uploading paper and sending it to the administrator…";let uploaded=false;
+ try{
+  const {error:upErr}=await supabaseClient.storage.from(WV_EXAM_BUCKET).upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});if(upErr)throw upErr;uploaded=true;
+  const record={title:$("wvExamTitle").value.trim(),class_name:cls,subject_name:subject,term:$("wvExamTerm").value,kind:$("wvExamKind").value,duration_minutes:$ ("wvExamDuration").value?Number($("wvExamDuration").value):null,instructions:$("wvExamInstructions").value.trim()||null,officer_note:$("wvExamOfficerNote").value.trim()||null,original_file_name:file.name,storage_path:path,mime_type:file.type||null,file_size:file.size,submitted_by:currentAuthUser.id,status:"submitted"};
+  if(!record.title)throw new Error("Enter a paper title.");
+  const {error:insErr}=await supabaseClient.from("wevisa_exam_papers").insert(record);if(insErr)throw new Error("The file uploaded, but its submission record could not be saved. Keep this message and contact the administrator. "+insErr.message);
+  $("wvExamUploadForm").reset();populateWevisaExamClasses();status.textContent="Paper sent successfully. It is now in your Sent Exams Archive and the administrator's review inbox.";await loadWevisaExamPapers();
+ }catch(e){console.error("WEVISA paper submission failed",{e,uploaded,path});status.textContent=e.message||"Paper submission failed.";}
+ finally{button.disabled=false;button.textContent="Upload and send";}
+}
+async function saveWevisaExamReview(id){
+ if(activeRole!=="admin")return alert("Only the administrator can review submitted papers.");
+ const status=$("wvExamState_"+id).value,note=$("wvExamNote_"+id).value.trim();
+ try{const {error}=await supabaseClient.from("wevisa_exam_papers").update({status,admin_note:note,reviewed_by:currentAuthUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(error)throw error;alert("Review saved. The teacher will see the updated status and response in the sent archive.");await loadWevisaExamPapers();}
+ catch(e){alert("Could not save review: "+(e.message||String(e)));}
+}
+</script>
+
+<script id="wevisa-books-papers-functionality">
+const WV_RESOURCE_BUCKET = "wevisa-resources";
+const WV_RESOURCE_MAX_BYTES = 20 * 1024 * 1024;
+const WV_RESOURCE_MIME = new Set([
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+]);
+let wvResources = [];
+let wvResourcesInitialized = false;
+let wvResourcesLoading = false;
+
+function initWevisaResources(){
+  const uploadPanel = $("wvResourceUploadPanel");
+  const canUpload = activeRole === "teacher";
+  if(uploadPanel) uploadPanel.classList.toggle("hidden", !canUpload);
+  populateWevisaResourceFilters();
+  if(!wvResourcesInitialized){
+    $("wvResourceSearch").addEventListener("input", renderWevisaResources);
+    ["wvResourceTypeFilter","wvResourceClassFilter","wvResourceSubjectFilter","wvResourceYearFilter"].forEach(id=>{
+      $(id).addEventListener("input", renderWevisaResources);
+      $(id).addEventListener("change", renderWevisaResources);
+    });
+    $("wvResourceUploadForm").addEventListener("submit", uploadWevisaResource);
+    wvResourcesInitialized = true;
+  }
+  loadWevisaResources();
+}
+function populateWevisaResourceFilters(){
+  const classes = [...new Set((db.classes||[]).filter(Boolean))].sort();
+  const subjects = [...new Set((remoteSubjects||[]).map(x=>x.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  [["wvResourceClass","All classes / not specified",classes],["wvResourceClassFilter","All classes",classes]].forEach(([id,first,items])=>{
+    const el=$(id),keep=el.value;el.innerHTML=`<option value="">${first}</option>`+items.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    if(items.includes(keep))el.value=keep;
+  });
+  [["wvResourceSubject","All subjects / not specified",subjects],["wvResourceSubjectFilter","All subjects",subjects]].forEach(([id,first,items])=>{
+    const el=$(id),keep=el.value;el.innerHTML=`<option value="">${first}</option>`+items.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    if(items.includes(keep))el.value=keep;
+  });
+}
+async function loadWevisaResources(){
+  const status=$("wvResourceLibraryStatus"),body=$("wvResourceRows");
+  if(!["admin","teacher"].includes(activeRole) || !currentAuthUser?.id){
+    status.textContent="Please sign in with an authorized administrator or teacher account.";
+    body.innerHTML=emptyRow(7,"Sign in to view the resource library.");return;
+  }
+  if(wvResourcesLoading)return;
+  wvResourcesLoading=true;status.textContent="Loading private library resources…";body.innerHTML=emptyRow(7,"Loading resources…");
+  try{
+    const {data,error}=await supabaseClient.from("wevisa_resources")
+      .select("id,title,resource_type,class_name,subject_name,academic_year,description,original_file_name,storage_path,mime_type,file_size,uploaded_by,created_at")
+      .order("created_at",{ascending:false});
+    if(error)throw error;
+    wvResources=Array.isArray(data)?data:[];
+    renderWevisaResources();
+    status.textContent=`${wvResources.length} resource${wvResources.length===1?"":"s"} available in the private library.`;
+  }catch(error){
+    console.error("WEVISA resource library load failed:",error);
+    status.textContent="Could not load resources: "+(error.message||"Please try again.");
+    body.innerHTML=emptyRow(7,"The library could not be loaded.");
+  }finally{wvResourcesLoading=false;}
+}
+function renderWevisaResources(){
+  const q=$("wvResourceSearch").value.trim().toLowerCase();
+  const type=$("wvResourceTypeFilter").value,cls=$("wvResourceClassFilter").value;
+  const subject=$("wvResourceSubjectFilter").value,year=$("wvResourceYearFilter").value.trim().toLowerCase();
+  const rows=wvResources.filter(r=>
+    (!q||[r.title,r.description,r.original_file_name].some(v=>String(v||"").toLowerCase().includes(q))) &&
+    (!type||r.resource_type===type) && (!cls||r.class_name===cls) &&
+    (!subject||r.subject_name===subject) &&
+    (!year||String(r.academic_year||"").toLowerCase().includes(year))
+  );
+  $("wvResourceRows").innerHTML=rows.length?rows.map(r=>{
+    const date=r.created_at?new Date(r.created_at).toLocaleDateString():"—";
+    const size=Number(r.file_size||0);
+    const sizeLabel=size?`${(size/1024/1024).toFixed(2)} MB`:"";
+    return `<tr>
+      <td><span class="wv-resource-title">${esc(r.title)}</span>${r.description?`<span class="wv-resource-meta">${esc(r.description)}</span>`:""}</td>
+      <td><span class="tag">${r.resource_type==="past_paper"?"Past paper":"Book"}</span></td>
+      <td>${esc(r.class_name||"All classes")}</td>
+      <td>${esc(r.subject_name||"All subjects")}</td>
+      <td>${esc(r.academic_year||"—")}</td>
+      <td>${esc(date)}<span class="wv-resource-meta">${esc(sizeLabel)}</span></td>
+      <td><button type="button" class="wv-file-button" onclick="openWevisaResource('${String(r.id).replace(/[^0-9a-f-]/gi,"")}')">View / download</button></td>
+    </tr>`;
+  }).join(""):emptyRow(7,"No resources match your search.");
+}
+function clearWevisaResourceFilters(){
+  ["wvResourceSearch","wvResourceTypeFilter","wvResourceClassFilter","wvResourceSubjectFilter","wvResourceYearFilter"].forEach(id=>$(id).value="");
+  renderWevisaResources();
+}
+async function openWevisaResource(resourceId){
+  const resource=wvResources.find(r=>String(r.id)===String(resourceId));
+  if(!resource||!["admin","teacher"].includes(activeRole)){alert("You are not authorized to open this resource.");return;}
+  try{
+    const {data,error}=await supabaseClient.storage.from(WV_RESOURCE_BUCKET).createSignedUrl(resource.storage_path,300,{download:resource.original_file_name});
+    if(error)throw error;
+    if(!data?.signedUrl)throw new Error("A secure file link could not be created.");
+    window.open(data.signedUrl,"_blank","noopener,noreferrer");
+  }catch(error){console.error("WEVISA resource open failed:",error);alert("Could not open this file: "+(error.message||"Please try again."));}
+}
+async function uploadWevisaResource(event){
+  event.preventDefault();
+  if(activeRole!=="teacher"||!currentAuthUser?.id){alert("Only signed-in teachers can upload resources.");return;}
+  const form=$("wvResourceUploadForm"),file=$("wvResourceFile").files[0],button=$("wvResourceUploadButton"),status=$("wvResourceUploadStatus");
+  if(!file){status.textContent="Choose a PDF, DOC or DOCX file.";return;}
+  const extension=(file.name.split(".").pop()||"").toLowerCase();
+  const expectedMime=extension==="pdf"?"application/pdf":extension==="doc"?"application/msword":extension==="docx"?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":"";
+  if(!expectedMime||!WV_RESOURCE_MIME.has(expectedMime)){status.textContent="Unsupported file. Choose PDF, DOC or DOCX.";return;}
+  if(file.size<=0||file.size>WV_RESOURCE_MAX_BYTES){status.textContent="The file must be smaller than or equal to 20 MB.";return;}
+  if(file.type&&file.type!==expectedMime){status.textContent="The file type does not match its filename. Please choose a valid document.";return;}
+  const title=$("wvResourceTitle").value.trim();
+  if(!title){status.textContent="Enter a resource title.";return;}
+  const path=`${currentAuthUser.id}/${crypto.randomUUID()}.${extension}`;
+  button.disabled=true;button.textContent="Uploading…";status.textContent="Uploading file securely…";
+  let uploaded=false;
+  try{
+    const {error:uploadError}=await supabaseClient.storage.from(WV_RESOURCE_BUCKET).upload(path,file,{contentType:expectedMime,upsert:false});
+    if(uploadError)throw uploadError;
+    uploaded=true;
+    const record={
+      title,
+      resource_type:$("wvResourceType").value,
+      class_name:$("wvResourceClass").value||null,
+      subject_name:$("wvResourceSubject").value||null,
+      academic_year:$("wvResourceYear").value.trim()||null,
+      description:$("wvResourceDescription").value.trim()||null,
+      original_file_name:file.name,
+      storage_path:path,
+      mime_type:expectedMime,
+      file_size:file.size,
+      uploaded_by:currentAuthUser.id
+    };
+    const {error:insertError}=await supabaseClient.from("wevisa_resources").insert(record);
+    if(insertError){
+      throw new Error("The file reached private storage, but its library record could not be saved. Please contact the administrator for safe cleanup. Details: "+insertError.message);
+    }
+    form.reset();$("wvResourceYear").value="2026-2027";
+    status.textContent="Resource uploaded successfully.";
+    await loadWevisaResources();
+  }catch(error){
+    console.error("WEVISA resource upload failed:",{error,uploaded,path});
+    status.textContent=error.message||"Upload failed. Please try again.";
+  }finally{button.disabled=false;button.textContent="Upload resource";}
+}
+</script>
+
+
+<script id="wevisa-question-bank-functionality">
+const WV_QUESTION_TYPES={multiple_choice:"Multiple choice",true_false:"True / False",short_answer:"Short answer",essay:"Essay / structured"};
+let wvQuestions=[],wvQuestionsInitialized=false,wvQuestionsLoading=false;
+function initWevisaQuestionBank(){
+ if(!["admin","teacher"].includes(activeRole)||!currentAuthUser?.id)return;
+ const canCreate=["admin","teacher"].includes(activeRole);
+ $("wvQuestionFormPanel").classList.toggle("hidden",!canCreate);
+ populateWevisaQuestionOptions();
+ if(!wvQuestionsInitialized){
+  $("wvQuestionForm").addEventListener("submit",saveWevisaQuestion);
+  ["wvQuestionSearch","wvQuestionClassFilter","wvQuestionSubjectFilter","wvQuestionTypeFilter"].forEach(id=>$(id).addEventListener("input",renderWevisaQuestions));
+  ["wvQuestionClassFilter","wvQuestionSubjectFilter","wvQuestionTypeFilter"].forEach(id=>$(id).addEventListener("change",renderWevisaQuestions));
+  $("wvQuestionClass").addEventListener("change",populateWevisaQuestionSubjects);
+  $("wvQuestionType").addEventListener("change",updateWevisaQuestionTypeFields);
+  wvQuestionsInitialized=true;
+ }
+ updateWevisaQuestionTypeFields();loadWevisaQuestions();
+}
+function populateWevisaQuestionOptions(){
+ const classes=activeRole==="teacher"?wellarsTeacherClasses():(db.classes||[]);
+ const subjects=remoteSubjects||[];
+ const fill=(id,first,items,keep)=>{const el=$(id);if(!el)return;el.innerHTML=`<option value="">${first}</option>`+items.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");if(items.includes(keep))el.value=keep;};
+ fill("wvQuestionClass","Select class",[...new Set(classes)].sort(),$("wvQuestionClass").value);
+ fill("wvQuestionClassFilter","All classes",[...new Set((db.classes||[]).filter(Boolean))].sort(),$("wvQuestionClassFilter").value);
+ fill("wvQuestionSubjectFilter","All subjects",[...new Set(subjects.map(x=>x.subject_name).filter(Boolean))].sort(),$("wvQuestionSubjectFilter").value);
+ populateWevisaQuestionSubjects();
+}
+function populateWevisaQuestionSubjects(){
+ const cls=$("wvQuestionClass").value;
+ const assignments=activeRole==="teacher"?wellarsTeacherAssignments().filter(a=>String(a.className)===String(cls)):[];
+ const allowed=activeRole==="teacher"?new Set(assignments.map(a=>String(a.subjectId))):null;
+ const subjects=(remoteSubjects||[]).filter(s=>!allowed||allowed.has(String(s.id))).sort((a,b)=>String(a.subject_name).localeCompare(String(b.subject_name)));
+ const el=$("wvQuestionSubject"),keep=el.value;
+ el.innerHTML='<option value="">Select subject</option>'+subjects.map(x=>`<option value="${esc(x.subject_name)}">${esc(x.subject_name)}</option>`).join("");
+ if(subjects.some(x=>x.subject_name===keep))el.value=keep;
+}
+function updateWevisaQuestionTypeFields(){
+ const type=$("wvQuestionType").value,wrap=$("wvQuestionOptionsWrap"),opts=$("wvQuestionOptions"),answer=$("wvQuestionAnswer");
+ wrap.classList.toggle("hidden",!['multiple_choice','true_false'].includes(type));
+ if(type==="true_false"&&!opts.value.trim())opts.value="True\nFalse";
+ if(type==="essay")answer.placeholder="Optional marking guide / expected points";
+ else answer.placeholder="Enter the correct answer";
+}
+async function loadWevisaQuestions(){
+ if(wvQuestionsLoading)return;wvQuestionsLoading=true;
+ $("wvQuestionListStatus").textContent="Loading saved questions…";$("wvQuestionRows").innerHTML=emptyRow(8,"Loading saved questions…");
+ try{
+  const {data,error}=await supabaseClient.from("wevisa_question_bank").select("id,class_name,subject_name,question_type,question_text,options,correct_answer,marks,topic,difficulty,created_by,created_at,updated_at").order("created_at",{ascending:false});
+  if(error)throw error;wvQuestions=Array.isArray(data)?data:[];renderWevisaQuestions();
+  $("wvQuestionListStatus").textContent=`${wvQuestions.length} question${wvQuestions.length===1?"":"s"} available to this account.`;
+ }catch(e){console.error("WEVISA question bank load failed",e);$("wvQuestionListStatus").textContent="Could not load questions: "+(e.message||"Please try again.");$("wvQuestionRows").innerHTML=emptyRow(8,"Question bank could not be loaded. Check that the Question Bank SQL setup has been run.");}
+ finally{wvQuestionsLoading=false;}
+}
+function renderWevisaQuestions(){
+ const q=$("wvQuestionSearch").value.trim().toLowerCase(),cls=$("wvQuestionClassFilter").value,sub=$("wvQuestionSubjectFilter").value,type=$("wvQuestionTypeFilter").value;
+ const rows=wvQuestions.filter(x=>(!q||[x.question_text,x.topic].some(v=>String(v||"").toLowerCase().includes(q)))&&(!cls||x.class_name===cls)&&(!sub||x.subject_name===sub)&&(!type||x.question_type===type));
+ $("wvQuestionRows").innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.question_text)}${x.correct_answer?`<div class="tiny">Answer: ${esc(x.correct_answer)}</div>`:""}</td><td>${esc(x.class_name)}</td><td>${esc(x.subject_name)}</td><td>${esc(WV_QUESTION_TYPES[x.question_type]||x.question_type)}</td><td>${esc(x.topic||"—")}</td><td>${esc(x.marks)}</td><td>${esc(x.difficulty||"medium")}</td><td>${activeRole==="admin"||String(x.created_by)===String(currentAuthUser.id)?`<div class="actions"><button type="button" class="secondary" onclick="editWevisaQuestion('${x.id}')">Edit</button><button type="button" class="danger" onclick="deleteWevisaQuestion('${x.id}')">Delete</button></div>`:"—"}</td></tr>`).join(""):emptyRow(8,"No saved questions match these filters.");
+}
+async function saveWevisaQuestion(event){
+ event.preventDefault();if(!["admin","teacher"].includes(activeRole)||!currentAuthUser?.id)return;
+ const id=$("wvQuestionId").value,cls=$("wvQuestionClass").value,subject=$("wvQuestionSubject").value,type=$("wvQuestionType").value,textValue=$("wvQuestionText").value.trim(),marks=Number($("wvQuestionMarks").value),opts=$("wvQuestionOptions").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),answer=$("wvQuestionAnswer").value.trim();
+ const status=$("wvQuestionFormStatus"),button=$("wvQuestionSaveButton");
+ if(!cls||!subject||!textValue){status.textContent="Choose a class and subject, then enter the question.";return;}
+ if(!Number.isFinite(marks)||marks<=0||marks>100){status.textContent="Marks must be greater than 0 and no more than 100.";return;}
+ if(type==="multiple_choice"&&opts.length<2){status.textContent="Add at least two answer options, one per line.";return;}
+ if(type==="true_false"){opts.splice(0,opts.length,"True","False");}
+ const payload={class_name:cls,subject_name:subject,question_type:type,question_text:textValue,options:["multiple_choice","true_false"].includes(type)?opts:[],correct_answer:answer||null,marks,topic:$("wvQuestionTopic").value.trim()||null,difficulty:$("wvQuestionDifficulty").value,created_by:currentAuthUser.id};
+ button.disabled=true;status.textContent=id?"Updating question…":"Saving question…";
+ try{
+  const query=id?supabaseClient.from("wevisa_question_bank").update(payload).eq("id",id):supabaseClient.from("wevisa_question_bank").insert(payload);
+  const {error}=await query;if(error)throw error;status.textContent=id?"Question updated successfully.":"Question saved successfully.";resetWevisaQuestionForm();await loadWevisaQuestions();
+ }catch(e){console.error("WEVISA question save failed",e);status.textContent="Could not save question: "+(e.message||"Please try again.");}
+ finally{button.disabled=false;button.textContent="Save question";}
+}
+function editWevisaQuestion(id){
+ if(!["admin","teacher"].includes(activeRole))return;const x=wvQuestions.find(q=>String(q.id)===String(id));if(!x)return;if(activeRole==="teacher"&&String(x.created_by)!==String(currentAuthUser.id))return alert("You can edit only questions you created.");
+ $("wvQuestionId").value=x.id;$("wvQuestionClass").value=x.class_name;populateWevisaQuestionSubjects();$("wvQuestionSubject").value=x.subject_name;$("wvQuestionType").value=x.question_type;$("wvQuestionTopic").value=x.topic||"";$("wvQuestionMarks").value=x.marks;$("wvQuestionDifficulty").value=x.difficulty||"medium";$("wvQuestionText").value=x.question_text;$("wvQuestionOptions").value=Array.isArray(x.options)?x.options.join("\n"):"";$("wvQuestionAnswer").value=x.correct_answer||"";$("wvQuestionFormHeading").textContent="Edit question";updateWevisaQuestionTypeFields();$("wvQuestionFormPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function resetWevisaQuestionForm(){
+ $("wvQuestionForm").reset();$("wvQuestionId").value="";$("wvQuestionMarks").value="1";$("wvQuestionFormHeading").textContent="Create a question";populateWevisaQuestionSubjects();updateWevisaQuestionTypeFields();
+}
+async function deleteWevisaQuestion(id){
+ const x=wvQuestions.find(q=>String(q.id)===String(id));if(!["admin","teacher"].includes(activeRole)||!x||(activeRole==="teacher"&&String(x.created_by)!==String(currentAuthUser.id))||!confirm("Delete this question from the question bank?"))return;
+ try{const {error}=await supabaseClient.from("wevisa_question_bank").delete().eq("id",id);if(error)throw error;await loadWevisaQuestions();$("wvQuestionListStatus").textContent="Question deleted.";}
+ catch(e){alert("Could not delete question: "+(e.message||"Please try again."));}
+}
+</script>
+
 </body></html>
 
 <style id="ranked-results-print-style">
 @media print{body:has(#page-rankedResults.active) *{visibility:hidden!important}body:has(#page-rankedResults.active) #page-rankedResults,body:has(#page-rankedResults.active) #page-rankedResults *{visibility:visible!important}body:has(#page-rankedResults.active) #page-rankedResults{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important}body:has(#page-rankedResults.active) #page-rankedResults .no-print{display:none!important}body:has(#page-rankedResults.active) #rankResultsTable{width:100%!important;border-collapse:collapse!important}body:has(#page-rankedResults.active) #rankResultsTable th,body:has(#page-rankedResults.active) #rankResultsTable td{border:1px solid #999!important;padding:6px!important;color:#000!important}}
+</style>
+
+<style id="wevisa-paper-builder-style">
+.wv-builder-question-list{display:grid;gap:8px;max-height:420px;overflow:auto;margin-top:10px}.wv-builder-question{display:flex;align-items:flex-start;gap:10px;border:1px solid #d9e2ec;border-radius:10px;padding:10px;background:#fff;cursor:pointer}.wv-builder-question input{margin-top:4px;flex:0 0 auto}.wv-builder-question span{display:grid;gap:4px}.wv-builder-question small{font-size:12px;color:#64748b}.wv-builder-question strong{font-size:13px;line-height:1.45}#wvBuilderTotalMarks{font-size:13px}
 </style>
