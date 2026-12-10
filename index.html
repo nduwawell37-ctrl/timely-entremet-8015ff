@@ -666,14 +666,14 @@ footer{color:#8795a5;padding:25px}
 </section>
 
 <section class="page" id="page-reports">
-<div class="page-head"><div><h2>Marks & Report Cards</h2><p class="sub">Enter marks by class, submit them for review, manage saved examination marks, and generate learner report cards.</p></div></div>
+<div class="page-head"><div><h2 id="marksPageHeading">Marks & Report Cards</h2><p class="sub" id="marksPageDescription">Enter marks by class, submit them for review, manage saved examination marks, and generate learner report cards.</p></div></div>
 <div class="panel"><h3>Marks entry and submission</h3><p class="small">Choose the learner, term and academic year. Enter CAT and examination marks out of 100. The system converts them using the WELLARS VISION ACADEMY subject maximums. Teachers see only their assigned subjects and classes.</p></div>
 <div class="panel no-print"><h3>Class-based report card selection</h3><div class="grid"><div><label>Class</label><select id="reportClassFilter"><option value="">Select class</option></select></div><div><label>Learner</label><select id="reportLearner"></select></div><div><label>Term</label><select id="reportTerm"><option>1st Term</option><option>2nd Term</option><option>3rd Term</option></select></div><div><label>Academic year</label><input id="reportYear" value="2026-2027"></div></div><p class="small">Choose a class first, then select a learner to generate their individual school report card.</p></div>
 <div class="panel no-print" id="classBulkMarksPanel"><h3>Class-based marks entry</h3><p class="small">Select a class, subject, term and academic year. All learners in that class will appear together. Teacher submissions go to administrator review; administrator entries are saved as approved.</p><div class="grid"><div><label>Class</label><select id="bulkMarksClass"><option value="">Select class</option></select></div><div><label>Subject</label><select id="bulkMarksSubject"><option value="">Select subject</option></select></div><div><label>Term</label><select id="bulkMarksTerm"><option>1st Term</option><option>2nd Term</option><option>3rd Term</option></select></div><div><label>Academic year</label><input id="bulkMarksYear" value="2026-2027"></div></div><div class="actions"><button type="button" onclick="loadClassBulkMarks()">Show learners</button><button type="button" class="secondary" onclick="saveClassBulkMarks()">Submit class marks</button></div><p id="bulkMarksStatus" class="small" role="status"></p><div class="table-wrap"><table><thead><tr><th>Learner</th><th>Admission no.</th><th>CAT /100</th><th>Exam /100</th><th>Current status</th></tr></thead><tbody id="bulkMarksRows"><tr><td colspan="5">Choose a class and subject, then select Show learners.</td></tr></tbody></table></div></div>
 <div class="panel no-print" id="adminMarksDeletePanel" style="display:none"><h3>Administrator examination marks management</h3><p class="small">Administrators can find saved marks and delete selected examination records. Deletion is permanent. This does not delete learners, subjects or teacher accounts.</p><div class="grid"><div><label>Class</label><select id="deleteMarksClass"><option value="">Select class</option></select></div><div><label>Term</label><select id="deleteMarksTerm"><option>1st Term</option><option>2nd Term</option><option>3rd Term</option></select></div><div><label>Academic year</label><input id="deleteMarksYear" value="2026-2027"></div></div><div class="actions"><button type="button" onclick="loadAdminMarksForDeletion()">Find marks</button><button type="button" class="danger" onclick="deleteSelectedExamMarks()">Delete selected marks</button></div><p id="deleteMarksStatus" class="small" role="status"></p><div class="notice">Deletion history below is stored only in this browser. It is not a tamper-proof server audit log and can be lost if browser data is cleared.</div><h4>Recent deletion history on this device</h4><div id="markDeletionAudit" class="small">No local deletion history recorded.</div><div class="table-wrap"><table><thead><tr><th>Select</th><th>Learner</th><th>Subject</th><th>Term</th><th>CAT</th><th>Exam</th><th>Total</th><th>Status</th></tr></thead><tbody id="deleteMarksRows"><tr><td colspan="8">Choose class, term and year, then Find marks.</td></tr></tbody></table></div></div>
 <div class="panel no-print"><div class="grid"><div><label>Class level</label><select id="reportLevel"><option value="upper">Upper level (P4–P6)</option><option value="lower">Lower level (P1–P3)</option></select></div></div><p class="small">Enter CAT and examination marks out of 100. Each is converted to half of the subject's maximum, following the report-card pattern supplied.</p><div class="table-wrap"><table><thead><tr><th>Subject</th><th>CAT /100</th><th>Exam /100</th><th>CAT converted</th><th>Exam converted</th><th>Total</th><th>Maximum</th></tr></thead><tbody id="reportMarkRows"></tbody><tfoot><tr><th>TOTAL</th><th colspan="2"></th><th id="reportCatTotal">0</th><th id="reportExamTotal">0</th><th id="reportGrandTotal">0</th><th id="reportMax">0</th></tr></tfoot></table></div><div class="actions"><button onclick="buildReportCard()">Generate report card</button><button class="secondary" onclick="saveReportMarks()">Save marks</button><button class="gold" onclick="window.print()">Print / Save PDF</button></div></div>
 <div class="panel no-print" id="teacherReturnedMarksPanel" style="display:none"><div class="page-head"><div><h3>Returned marks — corrections required</h3><p class="small">Marks rejected by the administrator appear here. Correct the CAT and examination marks, then resubmit for review.</p></div><button class="secondary" type="button" onclick="loadTeacherReturnedMarks()">Refresh returned marks</button></div><p class="small" id="returnedMarksStatus" role="status">Returned marks have not been loaded yet.</p><div class="table-wrap"><table><thead><tr><th>Learner ID</th><th>Subject</th><th>Term / Year</th><th>Administrator comment</th><th>CAT /100</th><th>Exam /100</th><th>Action</th></tr></thead><tbody id="returnedMarksRows"><tr><td colspan="7">No returned marks loaded.</td></tr></tbody></table></div></div>
-<div class="panel no-print" id="adminMarksReviewPanel" style="display:none"><div class="page-head"><div><h3>Administrator marks review</h3><p class="small">Review teacher submissions before approving them for official report cards.</p></div><button class="secondary" type="button" onclick="loadPendingMarks()">Refresh submissions</button></div><p class="small" id="pendingMarksStatus" role="status">Pending submissions have not been loaded yet.</p><div class="table-wrap"><table><thead><tr><th>Learner</th><th>Class</th><th>Subject</th><th>Term</th><th>CAT /100</th><th>Exam /100</th><th>Converted total</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="pendingMarksRows"><tr><td colspan="9">Select refresh submissions to check for pending marks.</td></tr></tbody></table></div></div>
+<div class="panel no-print" id="adminMarksReviewPanel" style="display:none"><div class="page-head"><div><h3>Administrator marks review</h3><p class="small">Review teacher submissions before approving them for official report cards.</p></div><div class="actions"><button class="secondary" type="button" onclick="loadPendingMarks()">Refresh submissions</button><button type="button" onclick="bulkReviewPendingMarks('approved')">Approve All</button><button type="button" class="danger" onclick="bulkReviewPendingMarks('returned')">Reject All</button></div></div><p class="small" id="pendingMarksStatus" role="status">Pending submissions have not been loaded yet.</p><div class="table-wrap"><table><thead><tr><th>Learner</th><th>Class</th><th>Subject</th><th>Term</th><th>CAT /100</th><th>Exam /100</th><th>Converted total</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="pendingMarksRows"><tr><td colspan="9">Select refresh submissions to check for pending marks.</td></tr></tbody></table></div></div>
 <div class="panel no-print"><h3>Report card</h3><p class="small">After marks are entered or loaded, generate the report card preview below and print or save it as a PDF. Only approved online marks are treated as official for administrator report cards.</p></div>
 <div id="reportPreview" class="panel"><div class="empty">Select a learner, enter marks and generate a report card preview.</div></div>
 </section>
@@ -1536,8 +1536,35 @@ async function loadPendingMarks(){
    const submitted=m.submitted_at?new Date(m.submitted_at).toLocaleString():'—';
    return `<tr><td>${esc(learner?.name||('Learner #'+m.learner_id))}</td><td>${esc(learner?.className||'—')}</td><td>${esc(subject?.subject_name||('Subject #'+m.subject_id))}</td><td>${esc(m.term)}<br><small>${esc(m.academic_year||'')}</small></td><td>${m.cat_marks??'—'}</td><td>${m.examination_marks??'—'}</td><td>${Number(m.marks??0).toFixed(1)}</td><td>${esc(submitted)}</td><td><button type="button" onclick="reviewMarkSubmission(${Number(m.id)},'approved')">Approve</button> <button type="button" class="danger" onclick="reviewMarkSubmission(${Number(m.id)},'returned')">Return to teacher</button></td></tr>`;
   }).join('');
-  status.textContent=`${data.length} pending subject submission(s). Each subject is reviewed separately.`;
+  status.textContent=`${data.length} pending subject submission(s). Use individual actions or the bulk actions above.`;
  }catch(e){body.innerHTML='<tr><td colspan="9">Could not load submissions.</td></tr>';status.textContent=(e?.message||String(e))+' — check exam_marks SELECT permission and RLS.';}
+}
+async function bulkReviewPendingMarks(decision){
+ if(activeRole!=='admin'){alert('Only an administrator can review marks.');return;}
+ const isApprove=decision==='approved';
+ const reason=isApprove?null:prompt('Enter the reason for rejecting/returning all currently pending marks (required):');
+ if(!isApprove&&(reason===null||!reason.trim())){if(reason!==null)alert('A rejection reason is required. No marks were changed.');return;}
+ const verb=isApprove?'approve':'reject and return';
+ if(!confirm(`Are you sure you want to ${verb} every mark submission that is currently pending? Previously approved, returned and draft records will not be changed.`))return;
+ const status=$('pendingMarksStatus');
+ status.textContent='Processing pending submissions…';
+ try{
+  const ids=[];let offset=0,page=[];
+  do{
+   const {data,error}=await supabaseClient.from('exam_marks').select('id').eq('status','pending').order('id',{ascending:true}).range(offset,offset+999);
+   if(error)throw error;
+   page=data||[];ids.push(...page.map(x=>x.id).filter(x=>x!==null&&x!==undefined));offset+=page.length;
+  }while(page.length===1000);
+  if(!ids.length){status.textContent='There are no pending marks to process.';await loadPendingMarks();return;}
+  let changed=0;
+  for(let i=0;i<ids.length;i+=100){
+   const {data,error}=await supabaseClient.from('exam_marks').update(isApprove?{status:'approved'}:{status:'returned',admin_comment:reason.trim()}).in('id',ids.slice(i,i+100)).eq('status','pending').select('id');
+   if(error)throw error;changed+=(data||[]).length;
+  }
+  await refreshRemote();
+  await loadPendingMarks();
+  alert(`${changed} pending mark submission(s) ${isApprove?'approved':'returned to teachers'}.`);
+ }catch(e){console.error('Bulk marks review failed',e);status.textContent=(e?.message||String(e))+' — bulk review could not be completed. Refresh the queue before retrying.';alert('Bulk review failed. No success is being reported; please refresh and check the queue. '+(e?.message||String(e)));}
 }
 async function reviewMarkSubmission(markId,decision){
  if(activeRole!=='admin')return alert('Only an administrator can review marks.');
@@ -1672,7 +1699,16 @@ function applyRole(profile){
     const teacherPages=["dashboard","assignments","learners","classAttendance","assistance","reminders","reports","monthlyTests","rankedResults","studentProgress","reportArchive","booksPapers","questionBank","myExams","anonymousHelp","settings","profile"];
     const allowed = isAdmin ? true : teacherPages.includes(page);
     b.style.display = allowed ? "" : "none";
+    if(page==="reports"){
+      const label=b.querySelector('.nav-text');
+      if(label)label.textContent=isTeacher?"Marks Recording":"Marks & Report Cards";
+    }
   });
+  const marksHeading=$('marksPageHeading'),marksDescription=$('marksPageDescription');
+  if(marksHeading)marksHeading.textContent=isTeacher?'Marks Recording':'Marks & Report Cards';
+  if(marksDescription&&isTeacher)marksDescription.textContent='Record, save and submit marks for your assigned classes and subjects. Returned marks can be corrected and resubmitted here.';
+  const teacherOnlyHide=['adminMarksDeletePanel','adminMarksReviewPanel'];
+  teacherOnlyHide.forEach(id=>{const el=$(id);if(el)el.style.display=isAdmin?'block':'none';});
   const monthlyTeacherWorkspace=$("monthlyTeacherWorkspace"),monthlyAdminInfo=$("monthlyAdminInfo");
   if(monthlyTeacherWorkspace){monthlyTeacherWorkspace.hidden=!isTeacher;monthlyTeacherWorkspace.style.setProperty("display",isTeacher?"block":"none","important");}
   if(monthlyAdminInfo){monthlyAdminInfo.hidden=!isAdmin;monthlyAdminInfo.style.setProperty("display",isAdmin?"block":"none","important");}
