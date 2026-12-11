@@ -850,7 +850,52 @@ footer{color:#8795a5;padding:25px}
 <div id="wvExamAdminWorkspace" class="hidden"><div class="panel"><h3>Examination papers received</h3><p class="small">Review teacher submissions, open the paper, and update its printing status. Teachers will see the status and your response in their sent archive.</p><div class="toolbar"><div><label for="wvExamAdminSearch">Search papers</label><input id="wvExamAdminSearch" type="search" placeholder="Title, teacher, class or subject"></div><div><label for="wvExamAdminStatus">Status</label><select id="wvExamAdminStatus"><option value="">All statuses</option><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="approved_for_printing">Approved for printing</option><option value="returned_to_teacher">Returned to teacher</option><option value="printed">Printed</option></select></div></div><p class="small" id="wvExamAdminStatusText" role="status"></p><div class="table-wrap"><table style="min-width:900px"><thead><tr><th>Paper</th><th>Teacher</th><th>Class / Subject</th><th>Term / Kind</th><th>Submitted</th><th>File</th><th>Review</th></tr></thead><tbody id="wvExamAdminRows"><tr><td colspan="7" class="empty">Open this section to load submissions.</td></tr></tbody></table></div></div></div>
 <div id="wvExamTeacherArchive" class="panel"><h3>My sent exams archive</h3><p class="small">A record of papers you have sent to the administrator, including their current review and printing status.</p><div class="toolbar"><div><label for="wvExamArchiveSearch">Search my papers</label><input id="wvExamArchiveSearch" type="search" placeholder="Search title, class or subject"></div><div><label for="wvExamArchiveStatus">Status</label><select id="wvExamArchiveStatus"><option value="">All statuses</option><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="approved_for_printing">Approved for printing</option><option value="returned_to_teacher">Returned to teacher</option><option value="printed">Printed</option></select></div></div><p class="small" id="wvExamArchiveStatusText" role="status"></p><div class="table-wrap"><table style="min-width:850px"><thead><tr><th>Title</th><th>Class</th><th>Subject</th><th>Term / Kind</th><th>Submitted</th><th>Status</th><th>Administrator response</th><th>File</th></tr></thead><tbody id="wvExamArchiveRows"><tr><td colspan="8" class="empty">Your sent papers will appear here.</td></tr></tbody></table></div></div>
 </section>
-<section class="page" id="page-anonymousHelp"><div class="page-head"><div><h2>Ask Anonymously</h2><p class="sub">WELLARS VISION ACADEMY school management workspace.</p></div></div><div class="panel"><h3>Ask Anonymously</h3><p class="small">This menu is now visible in both administrator and teacher navigation. The working records and actions for this section have not yet been connected. No school records are changed from this page.</p></div></section>
+<section class="page" id="page-anonymousHelp">
+  <div class="page-head">
+    <div><h2>Ask Anonymously</h2><p class="sub">A shared questions and answers space for WEVISA teachers.</p></div>
+  </div>
+  <style>
+    #page-anonymousHelp .anon-note{background:#eaf1f8;border:1px solid #cbd9e7;border-radius:12px;padding:15px;color:#173b5d;line-height:1.55;margin:12px 0 20px}
+    #page-anonymousHelp .anon-form{display:grid;gap:15px}
+    #page-anonymousHelp .anon-form label{display:block;font-weight:700;margin-bottom:7px}
+    #page-anonymousHelp .anon-form select,#page-anonymousHelp .anon-form textarea{width:100%;border:1px solid #cbd5df;border-radius:10px;padding:13px;font:inherit;background:#fff}
+    #page-anonymousHelp .anon-form textarea{min-height:150px;resize:vertical}
+    #page-anonymousHelp .anon-send{background:#39bd50;color:#083d1b;font-weight:800;border-radius:10px;padding:14px 22px}
+    #page-anonymousHelp .anon-card{border:1px solid #e0e6ed;border-radius:12px;padding:15px;margin:12px 0;background:#fff}
+    #page-anonymousHelp .anon-card h4{margin:0 0 8px;color:#17436e}
+    #page-anonymousHelp .anon-meta{font-size:12px;color:#687789;margin-bottom:8px}
+    #page-anonymousHelp .anon-answer{background:#f2f7f2;border-left:4px solid #39a95a;padding:12px;border-radius:7px;margin-top:12px}
+    #page-anonymousHelp .anon-preview{border:1px dashed #b6a16b;background:#fff9e8;border-radius:10px;padding:12px;margin-top:14px}
+  </style>
+  <div class="panel" id="anonTeacherPanel">
+    <h3>Ask a question</h3>
+    <div class="anon-note"><strong>Anonymous questions.</strong> Your name and account details are not stored with the question. All teachers can read published questions and the administrator's answer.</div>
+    <form class="anon-form" id="anonQuestionForm">
+      <div><label for="anonTopic">Topic</label>
+        <select id="anonTopic" required>
+          <option value="Academic">Academic</option><option value="Learner welfare">Learner welfare</option>
+          <option value="Teaching and learning">Teaching and learning</option><option value="Staff matters">Staff matters</option>
+          <option value="School facilities">School facilities</option><option value="Other">Other</option>
+        </select>
+      </div>
+      <div><label for="anonQuestionText">Your question</label><textarea id="anonQuestionText" maxlength="3000" placeholder="Write your question here..." required></textarea></div>
+      <div><button class="anon-send" id="anonSubmitButton" type="submit">Send anonymously</button></div>
+      <p class="small" id="anonSubmitStatus" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>Questions and answers</h3>
+    <p class="small">Questions approved for display and their administrator answers will appear here for all teachers.</p>
+    <p class="small" id="anonPublishedStatus" role="status" aria-live="polite">Loading published questions…</p>
+    <div id="anonPublishedList"></div>
+  </div>
+  <div class="panel hidden" id="anonAdminPanel">
+    <h3>Administrator question inbox</h3>
+    <p class="small">The administrator will review incoming anonymous questions and publish answers here. Submitter identities must not be available in this inbox.</p>
+    <p class="small" id="anonAdminStatus" role="status" aria-live="polite">Loading administrator inbox…</p>
+    <div id="anonPendingList"></div>
+  </div>
+</section>
 <footer>WELLARS VISION ACADEMY © 2026. All rights reserved.</footer>
 </main></div>
 <script>
@@ -3521,6 +3566,112 @@ async function deleteWevisaQuestion(id){
  try{const {error}=await supabaseClient.from("wevisa_question_bank").delete().eq("id",id);if(error)throw error;await loadWevisaQuestions();$("wvQuestionListStatus").textContent="Question deleted.";}
  catch(e){alert("Could not delete question: "+(e.message||"Please try again."));}
 }
+</script>
+
+
+
+<script id="wevisa-anonymous-questions-functionality">
+const WV_ANON_FUNCTION = "wevisa-anonymous-questions";
+let wvAnonInitialized = false;
+let wvAnonLoading = false;
+
+function initAnonymousQAAccess(){
+  const teacherPanel=$("anonTeacherPanel"), adminPanel=$("anonAdminPanel");
+  if(!teacherPanel||!adminPanel||!activeRole)return;
+  teacherPanel.classList.toggle("hidden",activeRole!=="teacher");
+  adminPanel.classList.toggle("hidden",activeRole!=="admin");
+  if(!wvAnonInitialized){
+    $("anonQuestionForm").addEventListener("submit",submitAnonymousQuestion);
+    wvAnonInitialized=true;
+  }
+  if(document.getElementById("page-anonymousHelp")?.classList.contains("active")) loadAnonymousQuestions();
+}
+
+async function callAnonymousQA(payload){
+  const {data,error}=await supabaseClient.functions.invoke(WV_ANON_FUNCTION,{body:payload});
+  if(error) throw new Error(data?.error||error.message||"The anonymous questions service is unavailable.");
+  if(data?.error) throw new Error(data.error);
+  return data;
+}
+
+function anonymousDate(value){
+  if(!value)return "";
+  const date=new Date(value);
+  return Number.isNaN(date.getTime())?"":date.toLocaleString();
+}
+
+function renderPublishedAnonymousQuestions(items){
+  const target=$("anonPublishedList");
+  if(!items.length){target.innerHTML='<div class="anon-card"><p class="small" style="text-align:center;margin:12px 0">No published questions yet.</p></div>';return;}
+  target.innerHTML=items.map(q=>`<article class="anon-card"><h4>${esc(q.topic||"Question")}</h4><div class="anon-meta">Asked ${esc(anonymousDate(q.created_at))} · Submitted anonymously</div><p style="white-space:pre-wrap">${esc(q.question_text)}</p><div class="anon-answer"><strong>Administrator’s answer</strong><p style="white-space:pre-wrap;margin:7px 0 0">${esc(q.admin_answer||"")}</p></div></article>`).join("");
+}
+
+function renderPendingAnonymousQuestions(items){
+  const target=$("anonPendingList");
+  if(!items.length){target.innerHTML='<div class="anon-card"><p class="small" style="text-align:center;margin:12px 0">No questions awaiting review.</p></div>';return;}
+  target.innerHTML=items.map(q=>`<article class="anon-card" data-anon-id="${esc(q.id)}"><h4>${esc(q.topic||"Question")}</h4><div class="anon-meta">Received ${esc(anonymousDate(q.created_at))} · Anonymous submission</div><p style="white-space:pre-wrap">${esc(q.question_text)}</p><label for="anonAnswer-${esc(q.id)}">Administrator’s answer</label><textarea id="anonAnswer-${esc(q.id)}" maxlength="3000" rows="4" style="width:100%;border:1px solid #cbd5df;border-radius:9px;padding:11px;font:inherit" placeholder="Write the answer to publish for all teachers…"></textarea><div class="actions" style="margin-top:10px"><button type="button" data-anon-answer="${esc(q.id)}">Publish answer</button><button type="button" class="secondary" data-anon-close="${esc(q.id)}">Close question</button></div></article>`).join("");
+  target.querySelectorAll("[data-anon-answer]").forEach(button=>button.addEventListener("click",()=>answerAnonymousQuestion(button.dataset.anonAnswer)));
+  target.querySelectorAll("[data-anon-close]").forEach(button=>button.addEventListener("click",()=>closeAnonymousQuestion(button.dataset.anonClose)));
+}
+
+async function loadAnonymousQuestions(){
+  if(wvAnonLoading||!['teacher','admin'].includes(activeRole))return;
+  wvAnonLoading=true;
+  const pubStatus=$("anonPublishedStatus"),adminStatus=$("anonAdminStatus");
+  if(pubStatus)pubStatus.textContent="Loading published questions…";
+  if(activeRole==="admin"&&adminStatus)adminStatus.textContent="Loading administrator inbox…";
+  try{
+    const result=await callAnonymousQA({action:"list"});
+    const questions=Array.isArray(result.questions)?result.questions:[];
+    renderPublishedAnonymousQuestions(questions.filter(q=>q.status==="published"&&q.admin_answer));
+    if(pubStatus)pubStatus.textContent=`${questions.filter(q=>q.status==="published"&&q.admin_answer).length} published question(s).`;
+    if(activeRole==="admin"){
+      const pending=questions.filter(q=>q.status==="pending");
+      renderPendingAnonymousQuestions(pending);
+      if(adminStatus)adminStatus.textContent=`${pending.length} question(s) awaiting review.`;
+    }
+  }catch(error){
+    if(pubStatus)pubStatus.textContent=error.message||"Could not load questions.";
+    if(adminStatus)adminStatus.textContent=error.message||"Could not load the inbox.";
+    $("anonPublishedList").innerHTML="";
+    if(activeRole==="admin")$("anonPendingList").innerHTML="";
+  }finally{wvAnonLoading=false;}
+}
+
+async function submitAnonymousQuestion(event){
+  event.preventDefault();
+  if(activeRole!=="teacher")return;
+  const button=$("anonSubmitButton"),status=$("anonSubmitStatus");
+  const topic=$("anonTopic").value,question=$("anonQuestionText").value.trim();
+  if(question.length<5||question.length>3000){status.textContent="Please enter a question between 5 and 3,000 characters.";return;}
+  button.disabled=true;status.textContent="Sending your question…";
+  try{
+    const result=await callAnonymousQA({action:"submit",topic,question_text:question});
+    $("anonQuestionForm").reset();
+    status.textContent=result.message||"Your question was sent anonymously.";
+    await loadAnonymousQuestions();
+  }catch(error){status.textContent=error.message||"Your question could not be sent. Please try again.";}
+  finally{button.disabled=false;}
+}
+
+async function answerAnonymousQuestion(id){
+  if(activeRole!=="admin")return;
+  const input=$("anonAnswer-"+id),answer=input?.value.trim();
+  if(!answer){alert("Write an answer before publishing.");return;}
+  try{await callAnonymousQA({action:"answer",id,answer});await loadAnonymousQuestions();}
+  catch(error){alert(error.message||"The answer could not be published.");}
+}
+
+async function closeAnonymousQuestion(id){
+  if(activeRole!=="admin"||!confirm("Close this question? It will no longer appear in the shared questions and answers list."))return;
+  try{await callAnonymousQA({action:"close",id});await loadAnonymousQuestions();}
+  catch(error){alert(error.message||"The question could not be closed.");}
+}
+
+const __wevisaAnonOriginalApplyRole=applyRole;
+applyRole=function(profile){__wevisaAnonOriginalApplyRole(profile);initAnonymousQAAccess();};
+const __wevisaAnonOriginalShowPage=showPage;
+showPage=function(name){__wevisaAnonOriginalShowPage(name);if(name==="anonymousHelp")loadAnonymousQuestions();};
 </script>
 
 </body></html>
